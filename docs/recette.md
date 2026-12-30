@@ -23,6 +23,6 @@ Les identifiants reprennent le cahier des maquettes. Les écrans Flutter décrit
 - Un UUID local identifie un brouillon. Les identifiants IR visibles sont uniquement ceux des exemples. La validation administrative simulée ne certifie aucune mesure électrique.
 - Le stockage local est destiné aux démonstrations sur un seul appareil et un seul onglet. Pas de chiffrement applicatif ni de gestion des écritures concurrentes. Le site nécessite une connexion pour charger ses ressources. Le client Android doit faire l’objet de tests en mode avion, avec appareil photo, redémarrage et espace disque insuffisant.
 
-## Prochaine phase
+## Phase serveur en cours
 
-Après validation de la charte, des rôles, des transitions et des référentiels avec les responsables et la DSI, définir le contrat REST JSON PHP et la base centrale MySQL. Prévoir contrôle des droits par ressource, idempotence, pièces privées vérifiées, traçabilité et conflits explicites. Le numéro définitif sera délivré seulement après réception complète du dossier et des pièces.
+Le [premier contrat PHP et MySQL](api.md) couvre la réception, les pièces privées et les décisions. Valider les habilitations et les référentiels avant le raccordement des interfaces. Les colonnes de ce tableau décrivent les clients locaux.

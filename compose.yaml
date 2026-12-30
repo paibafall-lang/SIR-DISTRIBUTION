@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: sir
+      MYSQL_USER: sir
+      MYSQL_PASSWORD: ${SIR_DB_PASSWORD:?Définir SIR_DB_PASSWORD}
+    volumes:
+      - sir-data:/var/lib/mysql
+      - ./api/schema.sql:/docker-entrypoint-initdb.d/001.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "127.0.0.1:${SIR_PORT:-8080}:8080"
+    environment:
+      SIR_DB_PASSWORD: ${SIR_DB_PASSWORD:?Définir SIR_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  sir-data:

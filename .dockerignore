@@ -1,0 +1,6 @@
+*
+!api/
+!api/**
+!mobile/
+mobile/*
+!mobile/fields.json

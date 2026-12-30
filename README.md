@@ -1,6 +1,6 @@
 # SIR Distribution
 
-Première phase de validation des interfaces Senelec pour le suivi des interventions réseau. Utiliser uniquement des données fictives. Aucun compte, serveur métier, service cartographique ou envoi de pièce n’est activé.
+Suivi des interventions réseau. Utiliser uniquement des données fictives. Les clients de démonstration restent locaux. L’[API PHP et MySQL](docs/api.md) se teste séparément avec Docker Compose. La connexion institutionnelle et la cartographie restent à intégrer.
 
 ## Web
 
