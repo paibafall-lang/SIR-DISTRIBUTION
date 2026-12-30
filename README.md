@@ -1,6 +1,6 @@
 # SIR Distribution
 
-Suivi des interventions réseau. Utiliser uniquement des données fictives. Les clients de démonstration restent locaux. L’[API PHP et MySQL](docs/api.md) se teste séparément avec Docker Compose. La connexion institutionnelle et la cartographie restent à intégrer.
+Suivi des interventions réseau. Utiliser uniquement des données fictives. Les espaces connectés React et Flutter utilisent l’[API PHP et MySQL](docs/api.md). Consulter le [guide de connexion, de migration et de synchronisation](docs/connexion.md). Le mode démonstration reste isolé. La connexion institutionnelle et la cartographie restent à intégrer.
 
 ## Web
 
@@ -27,7 +27,7 @@ URL=http://localhost:4173 python tests/ui.py
 
 ## Mobile Android
 
-Prévoir Flutter stable incluant Dart 3.5 ou ultérieur, le SDK Android et un émulateur ou appareil. Le script génère le projet hôte Android de développement avec le modèle du SDK local. Son identifiant provisoire est réservé aux essais.
+Prévoir Flutter 3.44 ou ultérieur incluant Dart 3.12, le SDK Android et un émulateur ou appareil. Le script génère le projet hôte Android de développement avec le modèle du SDK local. Son identifiant provisoire est réservé aux essais.
 
 ```sh
 cd mobile

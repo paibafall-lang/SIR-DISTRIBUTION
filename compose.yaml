@@ -9,6 +9,7 @@ services:
     volumes:
       - sir-data:/var/lib/mysql
       - ./api/schema.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./api/002_permissions.sql:/docker-entrypoint-initdb.d/002.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 3s

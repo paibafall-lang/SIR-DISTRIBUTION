@@ -16,3 +16,8 @@ function sql(string $query, array $args = []): PDOStatement
     $stmt->execute($args);
     return $stmt;
 }
+
+const OPERATIONS = [
+    'submit' => ['read','files','submit','resubmit'],
+    'review' => ['read','files','review','return','validate','archive'],
+];

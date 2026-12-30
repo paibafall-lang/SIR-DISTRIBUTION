@@ -3,6 +3,16 @@ declare(strict_types=1);
 require __DIR__.'/db.php';
 
 if (PHP_SAPI !== 'cli') exit(1);
+if ($argc === 4 && in_array($argv[1], ['deny','allow'], true)
+    && in_array($argv[3], array_merge(...array_values(OPERATIONS)), true)) {
+    $principal = sql('SELECT id, capability FROM principals WHERE name=?', [$argv[2]])->fetch();
+    if (!$principal || !in_array($argv[3], OPERATIONS[$principal['capability']], true)) exit(1);
+    sql($argv[1] === 'deny'
+        ? 'INSERT IGNORE INTO denied_operations (principal_id, operation) VALUES (?,?)'
+        : 'DELETE FROM denied_operations WHERE principal_id=? AND operation=?',
+        [$principal['id'], $argv[3]]);
+    exit;
+}
 if ($argc === 3 && in_array($argv[1], ['rotate','revoke'], true)) {
     $token = bin2hex(random_bytes(32));
     $rotate = $argv[1] === 'rotate';

@@ -5,6 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sir_distribution/main.dart' as sir;
 
 void main() {
+  test('Le corps API exclut la session et les chemins privés', () {
+    expect(
+      sir.wireAnswers({
+        '1': '2026-01-31',
+        '4': 'Autre',
+        '4x': 'Test',
+        '22': 'RAS',
+        'files': ['secret'],
+        'scope': 'local',
+        'errorCode': 409,
+        '21': 'secret',
+        'queued': true,
+      }),
+      {'1': '2026-01-31', '4': 'Autre', '4x': 'Test', '22': 'RAS'},
+    );
+  });
   testWidgets('Récapitulatif en attente, en lecture seule', (tester) async {
     sir.fields = List<Map<String, dynamic>>.from(
       jsonDecode(await rootBundle.loadString('fields.json')),

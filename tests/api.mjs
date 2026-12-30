@@ -63,8 +63,22 @@ await call(renewed, 200);
 manage("revoke");
 await call(renewed, 401);
 
+const reviewerName = randomUUID();
+function permission(action, op) {
+  execFileSync("docker", [
+    "compose",
+    "exec",
+    "-T",
+    "api",
+    "php",
+    "api/access.php",
+    action,
+    reviewerName,
+    op,
+  ]);
+}
 const agent = account("submit"),
-  review = account("review"),
+  review = account("review", "SDDV", reviewerName),
   outside = account("review", "SDPG"),
   other = account("submit");
 const answers = Object.fromEntries(
@@ -114,7 +128,19 @@ for (const denied of [other, outside]) {
   assert.ok(!(await call(denied, 200)).some((x) => x.id === row.id));
 }
 assert.deepEqual(await call(review, 200, path + "/files/0"), pdf);
+permission("deny", "files");
+await call(review, 403, path + "/files/0");
+await call(review, 200, path);
+permission("allow", "files");
+await call(review, 200, path + "/files/0");
 const decision = path + "/decision";
+permission("deny", "return");
+await call(review, 403, decision, {
+  version: 1,
+  state: "À corriger",
+  comment: "Motif",
+});
+permission("allow", "return");
 await call(agent, 403, decision, { version: 1, state: "En validation" });
 await call(review, 409, decision, { version: 1, state: "Validée" });
 await call(review, 422, decision, { version: 1, state: "À corriger" });

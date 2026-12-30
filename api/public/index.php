@@ -60,14 +60,21 @@ try {
     require dirname(__DIR__).'/db.php';
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
     check(preg_match('/^Bearer ([a-f0-9]{64})$/D', $auth, $token) === 1, 'Authentification requise', 401);
-    $user = sql('SELECT id,capability,zone FROM principals WHERE token_hash=UNHEX(?) AND active AND expires_at>UTC_TIMESTAMP()',
+    $user = sql('SELECT id,name,capability,zone,expires_at FROM principals WHERE token_hash=UNHEX(?) AND active AND expires_at>UTC_TIMESTAMP()',
         [hash('sha256', $token[1])])->fetch();
     check((bool)$user, 'Accès expiré ou inconnu', 401);
+    $denied = sql('SELECT operation FROM denied_operations WHERE principal_id=?', [$user['id']])->fetchAll(PDO::FETCH_COLUMN);
+    $user['permissions'] = array_values(array_diff(OPERATIONS[$user['capability']], $denied));
+    $require = static function (string $operation) use ($user): void {
+        check(in_array($operation, $user['permissions'], true), 'Opération non autorisée', 403);
+    };
     $review = $user['capability'] === 'review';
     $scope = $review ? 'zone=?' : 'zone=? AND owner_id=?';
     $params = $review ? [$user['zone']] : [$user['zone'], $user['id']];
     $method = $_SERVER['REQUEST_METHOD'];
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    if ($path === '/api/v1/me' && $method === 'GET') respond($user);
+    $require('read');
     if ($path === '/api/v1/fields' && $method === 'GET') respond(['version'=>1,'fields'=>$fields]);
     check(preg_match('~^/api/v1/interventions(?:/([1-9][0-9]*)(?:/(decision|resubmit|files/([0-9])))?)?$~D', $path, $m) === 1,
         'Route inconnue', 404);
@@ -84,7 +91,10 @@ try {
         $row = sql("$select AND id=?", [...$params,$id])->fetch();
         check($row && (!$action || isset($m[3])), 'Dossier introuvable', 404);
         $row = report($row);
-        if (isset($m[3])) download($row, (int)$m[3]);
+        if (isset($m[3])) {
+            $require('files');
+            download($row, (int)$m[3]);
+        }
         $row['history'] = sql('SELECT e.version,e.state,e.comment_text,e.happened_at,p.name AS actor
             FROM events e JOIN principals p ON p.id=e.actor WHERE report_id=? ORDER BY version', [$id])->fetchAll();
         respond($row);
@@ -105,8 +115,14 @@ try {
         $state = $body['state'] ?? null;
         $note = $body['comment'] ?? '';
         check(is_string($state) && is_string($note) && strlen($note) <= 4000 && !$_FILES, 'Décision invalide');
+        $require(match ($state) {
+            'En validation' => 'review', 'À corriger' => 'return',
+            'Validée' => 'validate', 'Archivée' => 'archive',
+            default => throw new DomainException('Décision inconnue', 422),
+        });
         check($state !== 'À corriger' || trim($note) !== '', 'Motif obligatoire');
     } else {
+        $require($id ? 'resubmit' : 'submit');
         $state = 'Transmise';
         $values = answers($body['answers'] ?? null);
         check($values[7] === $user['zone'], 'Zone non autorisée', 403);

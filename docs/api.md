@@ -1,6 +1,6 @@
 # API SIR Distribution v1
 
-Service de développement PHP 8.4 et MySQL 8.4 pour données fictives. Les deux clients restent en mode local. La base centrale persiste dans le volume Compose et son port reste interne. Le serveur PHP de développement écoute sur le port local 8080. Définir SIR_PORT pour en choisir un autre.
+Service de développement PHP 8.4 et MySQL 8.4 pour données fictives. Les deux clients disposent d’un [espace connecté](connexion.md) distinct de la démonstration locale. La base centrale persiste dans le volume Compose et son port reste interne. Le serveur PHP de développement écoute sur le port local 8080. Définir SIR_PORT pour en choisir un autre.
 
 ## Démarrage et recette
 

@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'package:http/http.dart' as http;
+import 'package:crypto/crypto.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -8,6 +12,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
+
+part 'connected.dart';
 
 const green = Color(0xff00853f);
 const dark = Color(0xff063b28);
@@ -24,6 +30,9 @@ Future<void> main() async {
     version: 1,
     onCreate: (db, _) =>
         db.execute('CREATE TABLE drafts (id TEXT PRIMARY KEY, body TEXT)'),
+  );
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, scope TEXT NOT NULL, body TEXT NOT NULL)',
   );
   runApp(
     MaterialApp(
@@ -114,7 +123,18 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     final drafts = rows.where((r) => r['queued'] != true).length;
     return Scaffold(
-      appBar: AppBar(title: const Text('SIR Distribution')),
+      appBar: AppBar(
+        title: const Text('SIR Distribution'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const Connected()),
+            ),
+            child: const Text('API', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
@@ -251,6 +271,10 @@ class _EditorState extends State<Editor> {
 
   Future<bool> persist() async {
     try {
+      if (d['scope'] != null) {
+        await storeLocal(d);
+        return true;
+      }
       await db.insert('drafts', {
         'id': d['id'],
         'body': jsonEncode(d),
@@ -324,13 +348,15 @@ class _EditorState extends State<Editor> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             hint: const Text('Sélectionner'),
-            value: d[id],
+            initialValue: d[id],
             items: options
                 .map((o) => DropdownMenuItem(value: o, child: Text(o)))
                 .toList(),
             validator: (v) =>
                 f['required'] && v == null ? 'Sélection requise' : null,
-            onChanged: (v) => change(id, v),
+            onChanged: id == '7' && d['scope'] != null
+                ? null
+                : (v) => change(id, v),
           )
         else if (type == 'check')
           Wrap(
@@ -364,7 +390,14 @@ class _EditorState extends State<Editor> {
             icon: const Icon(Icons.attach_file),
             label: const Text('Ajouter un fichier'),
           ),
-          for (final path in files) Text(path.toString().split('/').last),
+          for (final path in files)
+            ListTile(
+              title: Text(path.toString().split('/').last),
+              trailing: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => change('files', [...files]..remove(path)),
+              ),
+            ),
         ] else
           TextFormField(
             initialValue: value,
@@ -459,8 +492,10 @@ class _EditorState extends State<Editor> {
                               ].whereType<String>().join(' · '),
                       ),
                     ),
-                  const Text(
-                    'Démonstration locale • aucune transmission serveur',
+                  Text(
+                    d['scope'] != null
+                        ? 'Envoi au serveur à la prochaine synchronisation'
+                        : 'Démonstration locale • aucune transmission serveur',
                   ),
                 ],
                 if (error.isNotEmpty)

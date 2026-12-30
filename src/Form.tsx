@@ -32,6 +32,7 @@ export function Summary({ r }: { r: Report }) {
             {id === "21"
               ? r.files.map((f, i) => (
                   <button
+                    type="button"
                     key={i}
                     onClick={() => {
                       const a = document.createElement("a");
@@ -55,9 +56,11 @@ export default function Form({
   r,
   save,
   close,
+  connected = false,
 }: {
   r: Report;
   save: (r: Report) => void;
+  connected?: boolean;
   close: (queue?: boolean) => void;
 }) {
   const [error, err] = useState("");
@@ -98,7 +101,9 @@ export default function Form({
         if (step === 6) {
           if (
             confirm(
-              "Placer cette intervention en attente locale ? Aucun envoi au serveur en démonstration.",
+              connected
+                ? "Transmettre ce dossier dès que le réseau est disponible ?"
+                : "Placer cette intervention en attente locale ? Aucun envoi au serveur en démonstration.",
             )
           ) {
             save({ ...r, status: "En attente" });
@@ -150,7 +155,7 @@ export default function Form({
                 {required ? " *" : " (facultatif)"}
               </label>
               {type === "select" ? (
-                <select {...props}>
+                <select {...props} disabled={connected && id === "7"}>
                   <option value="">Sélectionner</option>
                   {options.map((x) => (
                     <option key={x}>{x}</option>

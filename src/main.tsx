@@ -28,6 +28,7 @@ import {
   Menu,
 } from "lucide-react";
 import fields from "../mobile/fields.json";
+import Connected from "./Connected";
 import Form, { fresh, Summary, type Report } from "./Form";
 import Charts from "./Charts";
 import "./style.css";
@@ -237,7 +238,8 @@ function App({ initial }: { initial: Report[] }) {
         >
           <Menu /> SIR Distribution
         </button>
-        <small>Démo locale</small>
+        <small className="desktop">Démo locale</small>
+        <a href="/#api">Connexion API</a>
         <button aria-label="À valider" onClick={() => go(10)}>
           <Bell />
           <i />
@@ -527,13 +529,16 @@ function App({ initial }: { initial: Report[] }) {
     </>
   );
 }
+window.addEventListener("hashchange", () => window.location.reload());
 const root = createRoot(document.getElementById("root")!);
-get<Report[]>("sir-v1")
-  .then((data) => root.render(<App initial={data || demo} />))
-  .catch(() =>
-    root.render(
-      <p role="alert">
-        Stockage local inaccessible. Autorisez IndexedDB et rechargez.
-      </p>,
-    ),
-  );
+if (location.hash === "#api") root.render(<Connected />);
+else
+  get<Report[]>("sir-v1")
+    .then((data) => root.render(<App initial={data || demo} />))
+    .catch(() =>
+      root.render(
+        <p role="alert">
+          Stockage local inaccessible. Autorisez IndexedDB et rechargez.
+        </p>,
+      ),
+    );

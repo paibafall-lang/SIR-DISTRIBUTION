@@ -630,3 +630,9 @@ article:nth-child(2) {
     grid-template-columns: 1fr;
   }
 }
+header a {
+  color: inherit;
+}
+.heading {
+  flex-wrap: wrap;
+}

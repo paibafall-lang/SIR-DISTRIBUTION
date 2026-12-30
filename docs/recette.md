@@ -25,4 +25,4 @@ Les identifiants reprennent le cahier des maquettes. Les écrans Flutter décrit
 
 ## Phase serveur en cours
 
-Le [premier contrat PHP et MySQL](api.md) couvre la réception, les pièces privées et les décisions. Valider les habilitations et les référentiels avant le raccordement des interfaces. Les colonnes de ce tableau décrivent les clients locaux.
+Le [premier contrat PHP et MySQL](api.md) couvre la réception, les pièces privées et les décisions. Les [espaces connectés de recette](connexion.md) utilisent des habilitations provisoires. Les colonnes de ce tableau décrivent les clients locaux.
