@@ -1,22 +1,42 @@
-# SIR-DISTRIBUTION
+# SIR Distribution
 
-Le projet est en phase d’initialisation. Aucun langage ni framework n’a encore été choisi.
+Première phase de validation des interfaces Senelec pour le suivi des interventions réseau. Utiliser uniquement des données fictives. Aucun compte, serveur métier, service cartographique ou envoi de pièce n’est activé.
 
-## Récupérer le projet
+## Web
+
+Avec Node.js 22.12+ (testé sous Node 24), depuis la racine du dépôt, exécuter les commandes suivantes.
 
 ```sh
-git clone https://github.com/paibafall-lang/SIR-DISTRIBUTION.git
-cd SIR-DISTRIBUTION
+npm ci
+npm run dev
 ```
 
-## Organisation
+Ouvrir l’adresse locale affichée par Vite. Le tableau de bord s’affiche sur ordinateur et l’accueil terrain à 850 px ou moins. Utiliser localhost ou HTTPS pour les UUID. Pour la recette, démarrer une intervention, compléter deux étapes, recharger et reprendre dans Interventions puis Brouillons. La confirmation finale place le dossier dans Synchronisation. La cloche ouvre les dossiers fictifs à valider. Les données de démonstration restent dans IndexedDB sur ce navigateur même après fermeture de la session. Pour repartir de zéro, effacer les données du site dans un profil de test dédié.
 
-- `src/` accueille le code source.
-- `tests/` regroupe les tests automatisés.
-- `docs/` contient la documentation du projet et les décisions techniques.
+```sh
+npm test
+npm run build
+npm run preview
+```
 
-Les fichiers `.gitkeep` permettent à Git de conserver les dossiers vides. Supprimez-les à mesure que vous ajoutez les premiers fichiers.
+Dans un second terminal sous Linux avec Playwright Python et Chromium installé dans /usr/bin, lancer le parcours de recette.
 
-## Développement
+```sh
+URL=http://localhost:4173 python tests/ui.py
+```
 
-Aucune dépendance à installer pour le moment. Lors de l’ajout du premier module, documentez ici les prérequis et les commandes de démarrage et de test.
+## Mobile Android
+
+Prévoir Flutter stable incluant Dart 3.5 ou ultérieur, le SDK Android et un émulateur ou appareil. Le script génère le projet hôte Android de développement avec le modèle du SDK local. Son identifiant provisoire est réservé aux essais.
+
+```sh
+cd mobile
+bash prepare-android.sh
+flutter analyze
+flutter test
+flutter run
+```
+
+La base SQLite et les copies locales de pièces servent à la saisie hors connexion. Désinstaller l’application de test pour supprimer les brouillons et fichiers locaux. La génération Android, les plugins et les tests Flutter restent à vérifier sur une machine équipée.
+
+Voir [l’inventaire et les décisions à valider](docs/recette.md). La matrice des 22 questions est commune aux deux clients dans [mobile/fields.json](mobile/fields.json).

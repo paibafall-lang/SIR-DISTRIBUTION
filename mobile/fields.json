@@ -1,0 +1,277 @@
+[
+  {
+    "id": "1",
+    "step": 0,
+    "title": "Date et heure",
+    "label": "Date d’intervention",
+    "required": true,
+    "type": "date",
+    "options": []
+  },
+  {
+    "id": "2",
+    "step": 0,
+    "title": "Date et heure",
+    "label": "Heure",
+    "required": true,
+    "type": "time",
+    "options": []
+  },
+  {
+    "id": "3",
+    "step": 1,
+    "title": "Équipe et véhicule",
+    "label": "Agent intervenant",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Agent A",
+      "Agent B",
+      "Agent C"
+    ]
+  },
+  {
+    "id": "4",
+    "step": 1,
+    "title": "Équipe et véhicule",
+    "label": "Véhicule",
+    "required": true,
+    "type": "select",
+    "options": [
+      "TRANSIT - AB-881-KP",
+      "SPG 32 (Peugeot PARTNER)",
+      "TRANSIT - AB-882-KP",
+      "TRANSIT - 3431-EX",
+      "CENTRIX 1.0",
+      "CENTRIX 2.0",
+      "SPG 40 (Sur 4x4)",
+      "FORD RANGER - AB-519-FD",
+      "VOLKSWAGEN T6 - AB-668-FD",
+      "Autre"
+    ]
+  },
+  {
+    "id": "5",
+    "step": 1,
+    "title": "Équipe et véhicule",
+    "label": "Chauffeur",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Chauffeur A",
+      "Chauffeur B",
+      "Autre"
+    ]
+  },
+  {
+    "id": "6",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Nature de l’intervention",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Recherche de défaut",
+      "Essai d’un câble de l’exploitation",
+      "Essai d’un nouveau câble",
+      "Confirmation de défaut",
+      "Maintenance préventive"
+    ]
+  },
+  {
+    "id": "7",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Zone",
+    "required": true,
+    "type": "select",
+    "options": [
+      "SDDV",
+      "SDPG",
+      "SDRBD",
+      "DRCO1",
+      "DRCO2",
+      "DRCO3",
+      "Autre"
+    ]
+  },
+  {
+    "id": "8",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Feeder",
+    "required": true,
+    "type": "select",
+    "options": [
+      "F01",
+      "F02",
+      "F03"
+    ]
+  },
+  {
+    "id": "9",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Sous-station",
+    "required": false,
+    "type": "select",
+    "options": [
+      "S01",
+      "S02"
+    ]
+  },
+  {
+    "id": "10",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Poste A",
+    "required": true,
+    "type": "select",
+    "options": [
+      "P01",
+      "P02",
+      "P03"
+    ]
+  },
+  {
+    "id": "11",
+    "step": 2,
+    "title": "Tronçon concerné",
+    "label": "Poste B",
+    "required": true,
+    "type": "select",
+    "options": [
+      "P01",
+      "P02",
+      "P03"
+    ]
+  },
+  {
+    "id": "12",
+    "step": 3,
+    "title": "Mesures et essais",
+    "label": "Valeurs d’isolement des conducteurs (avec unités)",
+    "required": false,
+    "type": "text",
+    "options": []
+  },
+  {
+    "id": "13",
+    "step": 3,
+    "title": "Mesures et essais",
+    "label": "Tension d’amorçage",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Néant, essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "14",
+    "step": 3,
+    "title": "Mesures et essais",
+    "label": "Tension de test (kV)",
+    "required": true,
+    "type": "number",
+    "options": []
+  },
+  {
+    "id": "15",
+    "step": 3,
+    "title": "Mesures et essais",
+    "label": "Conducteurs en défaut",
+    "required": true,
+    "type": "check",
+    "options": [
+      "L1",
+      "L2",
+      "L3",
+      "N",
+      "Aucun",
+      "Autre"
+    ]
+  },
+  {
+    "id": "16",
+    "step": 4,
+    "title": "Localisation du défaut",
+    "label": "Méthode de prélocalisation",
+    "required": true,
+    "type": "select",
+    "options": [
+      "ICE",
+      "ARM",
+      "Échométrie",
+      "Aucune, essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "17",
+    "step": 4,
+    "title": "Localisation du défaut",
+    "label": "Distance de prélocalisation (m/km)",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Néant, essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "18",
+    "step": 4,
+    "title": "Localisation du défaut",
+    "label": "Tension de choc",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "19",
+    "step": 4,
+    "title": "Localisation du défaut",
+    "label": "Distance réelle du défaut",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Conforme à la prélocalisation",
+      "Néant, essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "20",
+    "step": 4,
+    "title": "Localisation du défaut",
+    "label": "Coordonnées du point du défaut",
+    "required": true,
+    "type": "select",
+    "options": [
+      "Néant, essai concluant",
+      "Autre"
+    ]
+  },
+  {
+    "id": "21",
+    "step": 5,
+    "title": "Photos et observations",
+    "label": "Lieu du défaut",
+    "required": false,
+    "type": "file",
+    "options": []
+  },
+  {
+    "id": "22",
+    "step": 5,
+    "title": "Photos et observations",
+    "label": "Contraintes rencontrées",
+    "required": true,
+    "type": "textarea",
+    "options": []
+  }
+]

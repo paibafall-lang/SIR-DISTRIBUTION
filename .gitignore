@@ -4,3 +4,12 @@
 *.log
 .DS_Store
 Thumbs.db
+
+node_modules/
+*.sqlite*
+dist/
+.dart_tool/
+.flutter-plugins*
+mobile/build/
+mobile/android/
+*.iml
