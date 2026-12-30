@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { get, set } from "idb-keyval";
@@ -32,6 +33,9 @@ import Connected from "./Connected";
 import Form, { fresh, Summary, type Report } from "./Form";
 import Charts from "./Charts";
 import "./style.css";
+import { MapView, exportCsv } from "./Reports";
+const demoOnly = import.meta.env.MODE === "demo";
+const storageKey = demoOnly ? "sir-distribution-demo-v1" : "sir-v1";
 const nav = [
   "Accueil",
   "Interventions",
@@ -83,6 +87,15 @@ const demo: Report[] = Array.from({ length: 128 }, (_, i) => {
       4: fields[3].options[i % 9],
       6: natures[i % 5],
       7: zones[z],
+      ...(i < 46
+        ? {
+            20: "Autre",
+            "20x":
+              (14.68 + ((i * 17) % 47) * 0.002).toFixed(4) +
+              ", " +
+              (-17.48 + ((i * 13) % 47) * 0.004).toFixed(4),
+          }
+        : {}),
       8: "F0" + (1 + (i % 3)),
     },
   };
@@ -111,7 +124,7 @@ function App({ initial }: { initial: Report[] }) {
       ? rows.map((x) => (x.id === item.id ? item : x))
       : [item, ...rows];
     update(next);
-    set("sir-v1", next)
+    set(storageKey, next)
       .then(() => fail(false))
       .catch(() => fail(true));
   }
@@ -180,7 +193,7 @@ function App({ initial }: { initial: Report[] }) {
     if (!confirm("Supprimer définitivement ce brouillon local et ses pièces ?"))
       return;
     const next = rows.filter((x) => x.id !== id);
-    set("sir-v1", next)
+    set(storageKey, next)
       .then(() => {
         update(next);
         go(9);
@@ -239,7 +252,11 @@ function App({ initial }: { initial: Report[] }) {
           <Menu /> SIR Distribution
         </button>
         <small className="desktop">Démo locale</small>
-        <a href="/#api">Connexion API</a>
+        {demoOnly ? (
+          <small>Données fictives uniquement</small>
+        ) : (
+          <a href="#api">Connexion API</a>
+        )}
         <button aria-label="À valider" onClick={() => go(10)}>
           <Bell />
           <i />
@@ -280,7 +297,7 @@ function App({ initial }: { initial: Report[] }) {
             </div>
           </div>
         )}
-        {[0, 1, 5, 10].includes(page) && (
+        {[0, 1, 2, 5, 10].includes(page) && (
           <div className={home ? "filters" : "filters listFilters"}>
             {[
               ["Ce mois", "Aujourd’hui", "Toutes les périodes"],
@@ -352,7 +369,15 @@ function App({ initial }: { initial: Report[] }) {
           </div>
         )}
         {page === 5 && (
-          <button onClick={() => window.print()}>Imprimer / PDF</button>
+          <div className="row">
+            <button onClick={() => window.print()}>Imprimer / PDF</button>
+            <button
+              disabled={!filtered.length}
+              onClick={() => exportCsv(filtered)}
+            >
+              Exporter CSV ({filtered.length})
+            </button>
+          </div>
         )}
         {[0, 1, 5, 7, 9, 10].includes(page) && (
           <section className="table">
@@ -500,9 +525,13 @@ function App({ initial }: { initial: Report[] }) {
           </section>
         )}
         {page === 2 && (
-          <section>
-            Aucun fond de carte interne approuvé. Aucune coordonnée transmise.
-          </section>
+          <MapView
+            rows={filtered}
+            open={(key) => {
+              pick(key);
+              go(12);
+            }}
+          />
         )}
         {page === 6 && (
           <section>
@@ -530,10 +559,14 @@ function App({ initial }: { initial: Report[] }) {
   );
 }
 window.addEventListener("hashchange", () => window.location.reload());
+if (demoOnly && "serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register(import.meta.env.BASE_URL + "sw.js")
+    .catch(() => console.warn("Cache hors ligne indisponible"));
 const root = createRoot(document.getElementById("root")!);
-if (location.hash === "#api") root.render(<Connected />);
+if (!demoOnly && location.hash === "#api") root.render(<Connected />);
 else
-  get<Report[]>("sir-v1")
+  get<Report[]>(storageKey)
     .then((data) => root.render(<App initial={data || demo} />))
     .catch(() =>
       root.render(

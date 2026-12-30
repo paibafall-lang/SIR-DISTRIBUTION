@@ -2,30 +2,33 @@ import { defineConfig } from "vite";
 const proxy = {
   "/api/v1/": { target: "http://127.0.0.1:" + (process.env.SIR_PORT || 8080) },
 };
-export default defineConfig({
-  server: { proxy },
-  preview: { proxy },
-  plugins: [
-    {
-      name: "offline-shell",
-      apply: "build",
-      enforce: "post",
-      generateBundle(_, bundle) {
-        const urls = [
-          "/",
-          ...Object.keys(bundle)
-            .filter((k) => k.startsWith("assets/"))
-            .map((k) => "/" + k),
-        ];
-        this.emitFile({
-          type: "asset",
-          fileName: "sw.js",
-          source: `
+export default defineConfig(({ mode }) => {
+  const base = mode === "demo" ? "/SIR-DISTRIBUTION/" : "/";
+  return {
+    base,
+    server: { proxy },
+    preview: { proxy },
+    plugins: [
+      {
+        name: "offline-shell",
+        apply: "build",
+        enforce: "post",
+        generateBundle(_, bundle) {
+          const urls = [
+            base,
+            ...Object.keys(bundle)
+              .filter((k) => k.startsWith("assets/"))
+              .map((k) => base + k),
+          ];
+          this.emitFile({
+            type: "asset",
+            fileName: "sw.js",
+            source: `
  const urls=${JSON.stringify(urls)}
- const name='sir-shell-'+urls.slice(1).join(',')
+ const prefix="sir-shell:"+urls[0]+":"; const name=prefix+urls.slice(1).join(',')
  self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(urls))))
  self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith('sir-shell-')&&k!==name)await caches.delete(k)
+ for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==name)await caches.delete(k)
  await self.clients.claim()
  })()))
  self.addEventListener('fetch',e=>{
@@ -34,8 +37,9 @@ export default defineConfig({
  e.respondWith(caches.open(name).then(async c=>(await c.match(u.pathname))||fetch(e.request)))
  })
  `,
-        });
+          });
+        },
       },
-    },
-  ],
+    ],
+  };
 });

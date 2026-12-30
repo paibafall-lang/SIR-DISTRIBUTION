@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
-$db = new PDO('mysql:host=db;dbname=sir;charset=utf8mb4', 'sir', getenv('SIR_DB_PASSWORD'), [
+$configPath = dirname(__DIR__).'/mysql.php';
+$config = is_file($configPath) ? require $configPath : [
+    'host'=>'db', 'name'=>'sir', 'user'=>'sir', 'password'=>getenv('SIR_DB_PASSWORD'),
+];
+$dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $config['host'], $config['name']);
+$db = new PDO($dsn, $config['user'], $config['password'], [
     PDO::ATTR_EMULATE_PREPARES => false,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

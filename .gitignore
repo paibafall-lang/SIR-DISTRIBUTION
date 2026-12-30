@@ -13,3 +13,6 @@ dist/
 mobile/build/
 mobile/android/
 *.iml
+
+/mysql.php
+/artifacts/
