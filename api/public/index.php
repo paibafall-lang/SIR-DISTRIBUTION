@@ -83,6 +83,12 @@ try {
     if ($path === '/api/v1/me' && $method === 'GET') respond($user);
     $require('read');
     if ($path === '/api/v1/fields' && $method === 'GET') respond(['version'=>1,'fields'=>$fields]);
+    if($mobile && ($path==='/api/v1/catalog'||$method==='POST')){
+        require_once dirname($private,2).'/gestion/private/catalog.php';
+        $refs=referenceData($web,$private);
+        if($path==='/api/v1/catalog'&&$method==='GET')respond($refs);
+        allowReferences($fields,$refs);
+    }
     check(preg_match('~^/api/v1/interventions(?:/([1-9][0-9]*)(?:/(decision|resubmit|files/([0-9])))?)?$~D', $path, $m) === 1,
         'Route inconnue', 404);
     $id = $m[1] ?? null;
@@ -103,7 +109,7 @@ try {
             download($row, (int)$m[3]);
         }
         if($mobile){
-            $row['history']=sql('SELECT version,state,comment_text,happened_at,? AS actor FROM events WHERE report_id=? ORDER BY version',[$user['name'],$id])->fetchAll();
+            $row['history']=sql('SELECT version,state,comment_text,happened_at,CASE WHEN actor=? THEN ? ELSE \'Responsable de validation\' END AS actor FROM events WHERE report_id=? ORDER BY version',[$user['id'],$user['name'],$id])->fetchAll();
         }else $row['history'] = sql('SELECT e.version,e.state,e.comment_text,e.happened_at,p.name AS actor
             FROM events e JOIN principals p ON p.id=e.actor WHERE report_id=? ORDER BY version', [$id])->fetchAll();
         respond($row);

@@ -16,6 +16,8 @@ fs.mkdirSync(dst + "/private", { recursive: true });
 for (const f of [
   ".htaccess",
   "service.php",
+  "catalog.php",
+  "sync.php",
   "equipes.php",
   "equipes.sql",
   "schema.sql",

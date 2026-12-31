@@ -19,6 +19,33 @@ part 'connected.dart';
 const green = Color(0xff00853f);
 const dark = Color(0xff063b28);
 late Database db;
+Data mobileLists = {};
+List<Data> branches = [];
+String stationOf(Data branch) =>
+    branch['station'] == '' ? 'Sans sous-station' : branch['station'];
+List<String> fieldOptions(Data f, Data draft) {
+  final id = f['id'];
+  final linked = draft['scope'] != null && branches.isNotEmpty;
+  Iterable<dynamic> values =
+      (draft['scope'] == null ? null : mobileLists[id]) ?? f['options'];
+  if (linked) {
+    final feeders = branches.where((b) => stationOf(b) == draft['9']);
+    if (id == '9') values = branches.map(stationOf);
+    if (id == '8')
+      values = feeders
+          .where((b) => (b['posts'] as List).isNotEmpty)
+          .map((b) => b['feeder']);
+    if (id == '10' || id == '11')
+      values = feeders
+          .where((b) => b['feeder'] == draft['8'])
+          .expand((b) => b['posts'] as List);
+  }
+  final options = values.cast<String>().toSet();
+  if (draft[id] is String && draft[id] != '' && f['type'] == 'select')
+    options.add(draft[id]);
+  return options.toList();
+}
+
 late List<Map<String, dynamic>> fields;
 
 Future<void> initializeStorage() async {
@@ -33,6 +60,9 @@ Future<void> initializeStorage() async {
   );
   await db.execute(
     'CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, scope TEXT NOT NULL, body TEXT NOT NULL)',
+  );
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS mobile_catalog (scope TEXT PRIMARY KEY, body TEXT NOT NULL)',
   );
   await db.execute(
     'CREATE TABLE IF NOT EXISTS cached_reports (scope TEXT PRIMARY KEY, body TEXT NOT NULL)',
@@ -353,6 +383,14 @@ class _EditorState extends State<Editor> {
 
   void change(String key, dynamic value) {
     setState(() {
+      if (branches.isNotEmpty &&
+          d['scope'] != null &&
+          d[key] != value &&
+          (key == '8' || key == '9')) {
+        if (key == '9') d.remove('8');
+        d.remove('10');
+        d.remove('11');
+      }
       d[key] = value;
       if (!value.toString().contains('Autre')) d.remove('${key}x');
       error = '';
@@ -394,7 +432,7 @@ class _EditorState extends State<Editor> {
 
   Widget field(Map<String, dynamic> f) {
     final String id = f['id'], type = f['type'];
-    final options = List<String>.from(f['options']);
+    final options = fieldOptions(f, d);
     final value = d[id] ?? '';
     final selected = value
         .toString()
@@ -411,6 +449,13 @@ class _EditorState extends State<Editor> {
         const SizedBox(height: 8),
         if (type == 'select')
           DropdownButtonFormField<String>(
+            key: ValueKey(
+              [
+                id,
+                if (['8', '10', '11'].contains(id)) d['9'],
+                if (['10', '11'].contains(id)) d['8'],
+              ].join(':'),
+            ),
             isExpanded: true,
             hint: const Text('Sélectionner'),
             initialValue: d[id],
@@ -522,7 +567,15 @@ class _EditorState extends State<Editor> {
 
   @override
   Widget build(BuildContext context) {
-    final group = fields.where((f) => f['step'] == step);
+    final group = fields.where((f) => f['step'] == step).toList();
+    if (step == 2 && branches.isNotEmpty && d['scope'] != null) {
+      final station = group.firstWhere((f) => f['id'] == '9');
+      group.remove(station);
+      group.insert(group.indexWhere((f) => f['id'] == '8'), {
+        ...station,
+        'required': true,
+      });
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(step == 6 ? 'Récapitulatif' : 'Nouvelle intervention'),

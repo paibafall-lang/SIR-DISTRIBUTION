@@ -53,7 +53,7 @@ export function ApkLink() {
   return (
     <a
       className="sirDownload"
-      href="https://sirdd.dkrinfos.com/SIR-Distribution-0.2.1.apk"
+      href="https://sirdd.dkrinfos.com/SIR-Distribution-0.3.0.apk?v=4"
       download
     >
       <Download aria-hidden />

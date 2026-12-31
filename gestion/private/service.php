@@ -63,7 +63,7 @@ function run(){
  if(!$uid||time()-($_SESSION['ts']??0)>1800)return logout()+['success'=>$action==='PAGE','message'=>'Session expirée.'];
  $u=one($select.'WHERE IDUtilisateurs=?',[$uid]);
  if(!$u['CompteActif']||$u['DoubleAuthentificationActive']||$u['premiereconnexion']||hash('sha256',(string)$u['Mdp'])!==$_SESSION['version'])return logout()+['success'=>false];
- if($action!=='SESSION')$_SESSION['ts']=time();
+ if(!in_array($action,['SESSION','SYNC_READ'],true))$_SESSION['ts']=time();
  $user=array_intersect_key($u,array_flip(['id','nom','login','admin']));
 
  if(in_array($action,['PAGE','RETURN_PROFILE','LOAD_DASHBOARD']))return ['page'=>'PROFIL'];
@@ -83,6 +83,7 @@ function run(){
  if($action==='OPEN_FUNCTIONALITY'){check(isset($modules[$p['idFonctionnalite']]));return ['page'=>$modules[$p['idFonctionnalite']]];}
  if($action==='OPEN_BULLETIN_ESSAI'){check(in_array('bulletinessaie',$modules));return ['page'=>'bulletinessaie'];}
  $db->beginTransaction();
+ if(in_array($action,['SYNC_READ','SYNC_PUBLISH','SYNC_DECIDE','SYNC_FILE'],true))return require __DIR__.'/sync.php';
  if(in_array($action,['TEAM_LIST','TEAM_SAVE','TEAM_DELETE','TEAM_OPTIONS'],true))return require __DIR__.'/equipes.php';
  if(str_contains($action,'TRANSFORMATEUR')){check(in_array('Transformateur',$modules));return require __DIR__.'/transformateurs.php';}
  if(str_contains($action,'BULLETIN')){check(in_array('bulletinessaie',$modules));return require __DIR__.'/bulletins.php';}
@@ -106,11 +107,11 @@ try{
    $db->beginTransaction();$db->exec(file_get_contents(__DIR__.'/schema.sql'));$db->commit();
  }
  }
- $request=json_decode(file_get_contents('php://input',false,null,0,1048577),true,32,JSON_THROW_ON_ERROR);
+ $request=json_decode(file_get_contents('php://input',false,null,0,4194305),true,32,JSON_THROW_ON_ERROR);
  check(preg_match('/^[A-Z_]{2,75}$/D',$request['action']??''));
  $action=$request['action'];$p=$request['payload']??[];
  $out=run();
- if(!in_array($action,['PAGE','SESSION','TOUCH'],true))audit($out['success']??true);
+ if(!in_array($action,['PAGE','SESSION','TOUCH','SYNC_READ'],true))audit($out['success']??true);
  if($db->inTransaction())$db->commit();
 }catch(Throwable $e){
  if(isset($db)&&$db->inTransaction())$db->rollBack();

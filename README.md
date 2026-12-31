@@ -1,6 +1,8 @@
 # SIR Distribution
 
-Suivi des interventions réseau. Utiliser uniquement des données fictives. Les espaces connectés React et Flutter utilisent l’[API PHP et MySQL](docs/api.md). Consulter le [guide de connexion, de migration et de synchronisation](docs/connexion.md). Le mode démonstration reste isolé. La connexion institutionnelle et la cartographie restent à intégrer.
+[Reprendre le projet dans une nouvelle conversation ChatGPT ou Codex](REPRISE.md)
+
+La version 0.3.0 relie les interventions mobiles au tableau de bord LWS et synchronise les référentiels vers Android. Le guide de reprise décrit le fonctionnement actuel. Les sections historiques ci-dessous décrivent également les environnements locaux de démonstration et de test.
 
 ## Web
 

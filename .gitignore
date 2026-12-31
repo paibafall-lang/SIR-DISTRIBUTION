@@ -11,7 +11,13 @@ dist/
 .dart_tool/
 .flutter-plugins*
 mobile/build/
-mobile/android/
+mobile/android/.kotlin/
+mobile/android/**/build/
+*.p12
+*.dpapi
+*.apk
+*.aab
+/gestion/private/storage.php
 *.iml
 
 /mysql.php

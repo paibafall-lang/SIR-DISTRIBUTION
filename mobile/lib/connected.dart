@@ -163,6 +163,7 @@ class _ConnectedState extends State<Connected> {
   Data? me;
   bool busy = true, editing = false;
   String message = '';
+  String refSummary = '';
   List<Data> local = [], remote = [];
   StreamSubscription<List<ConnectivityResult>>? watch;
   Timer? timer;
@@ -210,6 +211,13 @@ class _ConnectedState extends State<Connected> {
           return;
         }
         await load();
+        final savedRefs = await db.query(
+          'mobile_catalog',
+          where: 'scope=?',
+          whereArgs: [scope],
+        );
+        if (savedRefs.isNotEmpty)
+          setCatalog(jsonDecode(savedRefs.first['body'] as String));
         final cached = await db.query(
           'cached_reports',
           where: 'scope=?',
@@ -244,6 +252,7 @@ class _ConnectedState extends State<Connected> {
     if (!offline && client != null) unawaited(client!.revoke());
     offline = false;
     reachable = false;
+    setCatalog({});
     me = null;
     client = null;
     remote = [];
@@ -252,6 +261,14 @@ class _ConnectedState extends State<Connected> {
     busy = false;
     await storage.delete(key: key);
     if (mounted) setState(() {});
+  }
+
+  void setCatalog(Data data) {
+    mobileLists = Data.from(data['lists'] ?? {});
+    branches = List<Data>.from(data['branches'] ?? []);
+    refSummary = data.isEmpty
+        ? ''
+        : '${branches.length} feeders · ${branches.fold<int>(0, (n, b) => n + (b["posts"] as List).length)} postes';
   }
 
   Future<void> sync() async {
@@ -298,6 +315,22 @@ class _ConnectedState extends State<Connected> {
             'Référentiel modifié. Mettez à jour l’application avant transmission.';
         return;
       }
+      bool catalogFailed = false;
+      if (!localWamp) {
+        try {
+          final Data refs = await api.get('catalog');
+          if (refs['branches'] is! List || refs['lists'] is! Map)
+            throw const FormatException();
+          await db.insert('mobile_catalog', {
+            'scope': scope,
+            'body': jsonEncode(refs),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+          setCatalog(refs);
+        } catch (e) {
+          if (e is ApiFailure && [401, 403].contains(e.code)) rethrow;
+          catalogFailed = true;
+        }
+      }
       for (final d in local) {
         if (!mounted) return;
         if (d['queued'] != true || d['errorCode'] == 409) continue;
@@ -335,9 +368,9 @@ class _ConnectedState extends State<Connected> {
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       remote = reports;
       message =
-          'Synchronisation terminée • ${local.where((r) => r['queued'] == true).length} en attente ou à traiter';
+          '${catalogFailed ? "Référentiels non actualisés" : "Synchronisation terminée"} • ${local.where((r) => r['queued'] == true).length} en attente ou à traiter';
     } on ApiFailure catch (e) {
-      if (e.code == 401)
+      if (e.code == 401 || e.code == 403)
         await logout(e.reason);
       else
         message = e.reason;
@@ -507,6 +540,7 @@ class _ConnectedState extends State<Connected> {
               ),
             ] else ...[
               heading(me!['name'].toString()),
+              if (refSummary.isNotEmpty) Text(refSummary),
               SwitchListTile(
                 value: offline,
                 onChanged: busy ? null : mode,

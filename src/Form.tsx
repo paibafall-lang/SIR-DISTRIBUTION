@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { loadNetwork } from "./Network";
+import { attachment } from "./MobileSync";
+import { loadNetwork, type Branch } from "./Network";
 import fields from "../mobile/fields.json";
 import { ChevronRight, Camera, Paperclip, Send } from "lucide-react";
 export type Report = {
@@ -10,6 +11,9 @@ export type Report = {
   files: File[];
   log: string[];
   result?: string;
+  serverId?:number;
+  version?:number;
+  attachments?:{name:string}[];
 };
 export function fresh(): Report {
   const now = new Date(),
@@ -31,7 +35,7 @@ export function Summary({ r }: { r: Report }) {
           <dt>{label}</dt>
           <dd>
             {id === "21"
-              ? r.files.map((f, i) => (
+              ? r.serverId ? (r.attachments?.length?r.attachments.map((file,index)=><button type="button" key={index} onClick={()=>attachment(r.serverId!,index,file.name)}>{file.name}</button>):"—") : r.files.map((f, i) => (
                   <button
                     type="button"
                     key={i}
@@ -58,17 +62,20 @@ export default function Form({
   save,
   close,
   connected = false,
+  branches,
   lists = {},
 }: {
   r: Report;
   save: (r: Report) => void;
   connected?: boolean;
+  branches?:Branch[];
   lists?: Record<string, string[]>;
   close: (queue?: boolean) => void;
 }) {
   const [error, err] = useState("");
   const { v, step, files } = r;
-  const [network] = useState(() => (connected ? [] : loadNetwork()));
+  const [localNetwork] = useState(() => (connected ? [] : loadNetwork()));
+  const network=branches??localNetwork;
   const linked = network.length > 0;
   const stationless = "Sans sous-station";
   const group = fields.filter((f) => f.step === step);

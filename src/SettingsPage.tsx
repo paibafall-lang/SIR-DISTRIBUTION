@@ -1,4 +1,5 @@
-import { NetworkPanel, loadNetwork } from "./Network";
+import { request } from "./Session";
+import { NetworkPanel, loadNetwork, type Branch } from "./Network";
 import ImportList from "./ImportList";
 import React, { useState } from "react";
 import { Pencil, Trash2, Plus, Check } from "lucide-react";
@@ -29,20 +30,36 @@ export function loadLists(key: string): Lists {
 export default function SettingsPage({
   lists,
   storage,
-  onSave,
+  shared, sharedLists,sharedNetwork,refresh, onSave,
 }: {
   lists: Lists;
   storage: string;
+  sharedLists: Lists; sharedNetwork?:Branch[];shared:boolean;refresh:()=>Promise<void>;
   onSave: (lists: Lists) => void;
 }) {
-  const [network, setNetwork] = useState(loadNetwork);
+  const [publication,published]=useState("");
+  const queue=React.useRef(Promise.resolve());
+  function publish(values:Record<string,unknown>){
+    if(!shared)return;
+    published("Publication en cours…");
+    queue.current=queue.current.then(async()=>{
+      const r=await request("SYNC_PUBLISH",{values});
+      if(!r.success)throw Error();
+      await refresh();
+      published("Publié. Les téléphones recevront les listes à la prochaine synchronisation.");
+    }).catch(()=>published("Non publié. Vérifiez la connexion et les droits puis réessayez."));
+  }
+  const [override, setNetwork] = useState<Branch[]>();
+  const network=override??sharedNetwork??loadNetwork();
+  const [changes,mark]=useState<Lists>({});
+  const currentLists=Object.fromEntries(groups.map(f=>[f.id,changes[f.id]??sharedLists[f.id]??lists[f.id]]));
   const [id, select] = useState(String(groups[0].id));
   const [editing, edit] = useState<string | null>(null);
   const [text, change] = useState("");
   const [message, notify] = useState("");
   const input = React.useRef<HTMLInputElement>(null);
   const linked = ["8", "9", "10"].includes(id);
-  const values = lists[id] ?? [];
+  const values:string[] = currentLists[id] ?? [];
   const label = groups.find((f) => String(f.id) === id)?.label;
   function reset(value: string | null = null) {
     edit(value);
@@ -51,6 +68,7 @@ export default function SettingsPage({
   }
   function commit(next: string[], status: string) {
     const updated = { ...lists, [id]: next };
+    mark({...changes,[id]:next});
     try {
       localStorage.setItem(storage, JSON.stringify(updated));
     } catch {
@@ -60,6 +78,7 @@ export default function SettingsPage({
       return false;
     }
     onSave(updated);
+    publish({[id]:next});
     reset();
     notify(status);
     return true;
@@ -95,9 +114,10 @@ export default function SettingsPage({
     <section className="refs">
       <h2>Référentiels</h2>
       <p>
-        Ces listes s’appliquent aux interventions de démonstration dans ce
-        navigateur. Les anciennes fiches conservent leurs libellés.
+        {shared?"Les changements sont publiés pour les interventions web et mobiles.":"Les modifications sont conservées dans ce navigateur."} Les anciennes fiches conservent leurs libellés.
       </p>
+      {shared&&<button onClick={()=>{if(confirm("Remplacer les listes partagées par les listes de ce navigateur ? Le réseau est inclus seulement s’il est renseigné."))publish({...lists,...(loadNetwork().length?{network:loadNetwork()}:{})})}}>Publier mes listes locales</button>}
+      {publication&&<p role="status">{publication}</p>}
       <div className="refTabs">
         <button
           aria-pressed={id === "network"}
@@ -122,7 +142,7 @@ export default function SettingsPage({
         ))}
       </div>
       {id === "network" ? (
-        <NetworkPanel network={network} apply={setNetwork} />
+        <NetworkPanel network={network} apply={data=>{setNetwork(data);publish({network:data})}} />
       ) : (
         <>
           {linked && (

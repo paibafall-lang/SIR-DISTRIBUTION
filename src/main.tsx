@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { useMobileSync } from "./MobileSync";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { get, set } from "idb-keyval";
@@ -173,7 +174,7 @@ function App({ initial, account, storageKey, logout }: Workspace) {
       </button>
     ));
   const [lists, setLists] = useState(() => loadLists(key));
-  const [rows, update] = useState(initial),
+  const [localRows, update] = useState(initial),
     [page, p] = useState(0),
     [id, pick] = useState(""),
     [filters, filter] = useState(["Ce mois", "", "", "", ""]),
@@ -190,6 +191,8 @@ function App({ initial, account, storageKey, logout }: Workspace) {
       window.removeEventListener("offline", fn);
     };
   }, []);
+  const mobile=useMobileSync(interventions||has("Parametrage"),page);
+  const rows=[...mobile.reports,...localRows];
   const [teamOptions, setTeamOptions] = useState<Record<string,string[]>>({});
   React.useEffect(()=>{
     if(page!==11)return;
@@ -208,13 +211,13 @@ function App({ initial, account, storageKey, logout }: Workspace) {
   },[page]);
   const choices = (id: string) =>
     Array.from(
-      new Set([...lists[id], ...rows.map((x) => x.v[id]).filter(Boolean)]),
+      new Set([...(mobile.lists[id]??lists[id]), ...rows.map((x) => x.v[id]).filter(Boolean)]),
     );
   const r = rows.find((x) => x.id === id)!;
   function save(item: Report) {
-    const next = rows.some((x) => x.id === item.id)
-      ? rows.map((x) => (x.id === item.id ? item : x))
-      : [item, ...rows];
+    const next = localRows.some((x) => x.id === item.id)
+      ? localRows.map((x) => (x.id === item.id ? item : x))
+      : [item, ...localRows];
     update(next);
     set(storageKey, next)
       .then(() => fail(false))
@@ -295,8 +298,8 @@ function App({ initial, account, storageKey, logout }: Workspace) {
  return ()=>window.removeEventListener("storage",sync);
  },[resetKey]);
  async function resetInterventions(){
- if(!reset||!rows.length||resetting)return;
- if(!window.confirm("Supprimer définitivement toutes vos interventions sur ce navigateur ("+rows.length+"), y compris les brouillons, les dossiers en attente et leurs pièces jointes ? Les filtres ne limitent pas la suppression. Les autres comptes, les transformateurs et les référentiels seront conservés."))return;
+ if(!reset||!localRows.length||resetting)return;
+ if(!window.confirm("Supprimer définitivement toutes vos interventions sur ce navigateur ("+localRows.length+"), y compris les brouillons, les dossiers en attente et leurs pièces jointes ? Les filtres ne limitent pas la suppression. Les autres comptes, les transformateurs et les référentiels seront conservés."))return;
  setResetting(true);
  try{
  await set(storageKey,[]);
@@ -308,7 +311,7 @@ function App({ initial, account, storageKey, logout }: Workspace) {
  function removeDraft() {
     if (!confirm("Supprimer définitivement ce brouillon local et ses pièces ?"))
       return;
-    const next = rows.filter((x) => x.id !== id);
+    const next = localRows.filter((x) => x.id !== id);
     set(storageKey, next)
       .then(() => {
         update(next);
@@ -316,14 +319,22 @@ function App({ initial, account, storageKey, logout }: Workspace) {
       })
       .catch(() => fail(true));
   }
-  function decide(status: string) {
+  async function decide(status: string) {
     if (!validate) return;
     const note = prompt(
       status === "Validée"
-        ? "Commentaire de validation administrative (simulation)"
+        ? "Commentaire de validation"
         : "Motif du retour obligatoire",
     );
     if (note === null || (status !== "Validée" && !note.trim())) return;
+    if(r.serverId){
+      try{
+        const res=await request("SYNC_DECIDE",{id:r.serverId,version:r.version,status,note});
+        if(!res.success){notify(res.message);return;}
+        await mobile.refresh();go(1);notify("Décision enregistrée sur le serveur.");
+      }catch{notify("Décision non confirmée. Actualisez les interventions.")}
+      return;
+    }
     save({
       ...r,
       status,
@@ -362,7 +373,7 @@ function App({ initial, account, storageKey, logout }: Workspace) {
         >
           <Menu /> SIR Distribution
         </button>
-        <small className="desktop">Interventions locales</small>
+        <small className="desktop">{mobile.enabled?"Interventions web et mobile":"Interventions locales"}</small>
         {validate && <button aria-label="À valider" onClick={() => go(10)}>
           <Bell />
           <i />
@@ -378,6 +389,7 @@ function App({ initial, account, storageKey, logout }: Workspace) {
           </p>
         )}
         {notice && <p role="alert">{notice}</p>}
+        {mobile.state.startsWith("Actualisation impossible")&&<p role="alert">{mobile.state}</p>}
         <div className="heading">
           <div>
             <h1>{active?.titre ?? (home ? "Tableau de bord" : nav[page])}</h1>
@@ -470,15 +482,18 @@ function App({ initial, account, storageKey, logout }: Workspace) {
         )}
         {page === 7 && (
           <section>
-            File locale · {online ? "En ligne" : "Hors connexion"} ·
-            Transmission indisponible dans cette démonstration.
+            <h2>Synchronisation mobile</h2>
+            <p>{mobile.enabled?mobile.reports.length+" intervention(s) mobile(s) sur le serveur.":"Service mobile disponible sur LWS."} {mobile.state}</p>
+            <button onClick={mobile.refresh}>Actualiser les interventions</button>
+            <p>Les fiches en attente dans ce navigateur restent locales.</p>
           </section>
         )}
         {page === 1 && (
           <div className="row">
             {validate && <button onClick={() => go(10)}>À valider</button>}
             <button onClick={() => go(9)}>Brouillons</button>
-            {link(7)}{reset && <button className="clearReports" disabled={resetting||!rows.length} onClick={resetInterventions}>Réinitialiser les interventions</button>}
+            <button onClick={mobile.refresh} title={mobile.state}><RefreshCw/>Actualiser</button>
+            {link(7)}{reset && <button className="clearReports" disabled={resetting||!localRows.length} onClick={resetInterventions}>Réinitialiser les interventions</button>}
           </div>
         )}
         {page === 5 && (
@@ -596,13 +611,14 @@ function App({ initial, account, storageKey, logout }: Workspace) {
         )}
         {page === 11 && (
           <Form
-            lists={{...lists,...teamOptions}}
+            branches={mobile.branches}
+            lists={{...lists,...mobile.lists,...teamOptions}}
             r={r}
             save={save}
             close={(queue) => go(queue ? 7 : 9)}
           />
         )}
-        {page === 12 && (
+        {page === 12 && r && (
           <section>
             <h2>
               {r.id} · {r.status}
@@ -627,7 +643,7 @@ function App({ initial, account, storageKey, logout }: Workspace) {
           </section>
         )}
         {page === 3 && (
-          <SettingsPage lists={lists} storage={key} onSave={setLists} />
+          <SettingsPage shared={mobile.enabled} sharedLists={mobile.lists} sharedNetwork={mobile.branches} refresh={mobile.refresh} lists={lists} storage={key} onSave={setLists} />
         )}
         {page === 4 && <Teams />}
         {page === 2 && (
