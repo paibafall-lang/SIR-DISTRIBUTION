@@ -188,7 +188,11 @@ async function browser() {
     }
     assert.equal(await p.locator("a.sirDownload").count(),0);
     await login("admin_test");
-    await p.locator("aside a.sirDownload").waitFor();
+    const apkLink = p.locator("aside a.sirDownload");
+    await apkLink.waitFor();
+    const version = fs.readFileSync("mobile/pubspec.yaml","utf8").match(/^version: ([0-9.]+)\+/m)[1];
+    assert.ok((await apkLink.innerText()).includes(version));
+    assert.ok((await apkLink.getAttribute("href")).includes("SIR-Distribution-"+version+".apk"));
     await button("Équipes et véhicules").click();
     await button("Ajouter un chauffeur").click();
     for(const [k,v] of Object.entries({Matricule:"0008","Prénom":"Test",Nom:"Conducteur",Fonction:"Chauffeur",Service:"Réseau"}))await p.locator("dialog").getByLabel(k,{exact:true}).fill(v);

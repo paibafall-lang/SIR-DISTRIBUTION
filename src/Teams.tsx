@@ -49,15 +49,16 @@ const tabs = [
   },
 ];
 type RecordData = Record<string, string | number>;
+const apkVersion = "0.3.0";
 export function ApkLink() {
   return (
     <a
       className="sirDownload"
-      href="https://sirdd.dkrinfos.com/SIR-Distribution-0.3.0.apk?v=4"
+      href={`https://sirdd.dkrinfos.com/SIR-Distribution-${apkVersion}.apk?v=4`}
       download
     >
       <Download aria-hidden />
-      Télécharger l’APK Android
+      Télécharger l’APK Android · v{apkVersion}
     </a>
   );
 }
