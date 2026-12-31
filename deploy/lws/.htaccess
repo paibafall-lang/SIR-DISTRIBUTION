@@ -1,0 +1,5 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^v1/?$ index.php?sir_route=status [END]
+RewriteRule ^v1/([a-z0-9/]+)$ index.php?sir_route=$1 [END,QSA]

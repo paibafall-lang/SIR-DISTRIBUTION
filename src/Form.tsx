@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { loadNetwork } from "./Network";
 import fields from "../mobile/fields.json";
 import { ChevronRight, Camera, Paperclip, Send } from "lucide-react";
 export type Report = {
@@ -57,17 +58,43 @@ export default function Form({
   save,
   close,
   connected = false,
+  lists = {},
 }: {
   r: Report;
   save: (r: Report) => void;
   connected?: boolean;
+  lists?: Record<string, string[]>;
   close: (queue?: boolean) => void;
 }) {
   const [error, err] = useState("");
   const { v, step, files } = r;
+  const [network] = useState(() => (connected ? [] : loadNetwork()));
+  const linked = network.length > 0;
+  const stationless = "Sans sous-station";
   const group = fields.filter((f) => f.step === step);
+  const choices: Record<string, string[]> = { ...lists };
+  if (linked) {
+    const position = ["9", "8", "10", "11"];
+    if (step === 2)
+      group.sort((a, b) => position.indexOf(a.id) - position.indexOf(b.id));
+    choices["9"] = [
+      ...new Set(network.map((b) => b.station || stationless)),
+    ].sort((a, b) => a.localeCompare(b, "fr"));
+    const feeders = network.filter(
+      (b) => (b.station || stationless) === v["9"],
+    );
+    choices["8"] = feeders.map((b) => b.feeder);
+    choices["10"] = choices["11"] =
+      feeders.find((b) => b.feeder === v["8"])?.posts ?? [];
+  }
   function change(id: string, value: string) {
     const next = { ...v, [id]: value };
+    if (linked && (id === "9" || id === "8")) {
+      for (const child of id === "9" ? ["8", "10", "11"] : ["10", "11"]) {
+        delete next[child];
+        delete next[child + "x"];
+      }
+    }
     if (!value.split(", ").includes("Autre")) delete next[id + "x"];
     save({ ...r, v: next });
     err("");
@@ -98,6 +125,14 @@ export default function Form({
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        if (
+          linked &&
+          (step === 2 || step === 6) &&
+          ["9", "8", "10", "11"].some((id) => !choices[id].includes(v[id]))
+        )
+          return err(
+            "Vérifiez la sous-station, le feeder et ses deux postes à l’étape 3.",
+          );
         if (step === 6) {
           if (
             confirm(
@@ -136,6 +171,7 @@ export default function Form({
         <Summary r={r} />
       ) : (
         group.map(({ type, label, required, id, options }) => {
+          if (linked && id === "9") required = true;
           const value = v[id] || "",
             values = value.split(", ").filter(Boolean);
           const props = {
@@ -155,12 +191,41 @@ export default function Form({
                 {required ? " *" : " (facultatif)"}
               </label>
               {type === "select" ? (
-                <select {...props} disabled={connected && id === "7"}>
-                  <option value="">Sélectionner</option>
-                  {options.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
+                <>
+                  <select
+                    {...props}
+                    disabled={
+                      (connected && id === "7") ||
+                      (linked &&
+                        ((id === "8" && !v["9"]) ||
+                          (["10", "11"].includes(id) && !choices["10"].length)))
+                    }
+                  >
+                    <option value="">
+                      {linked && id === "8" && !v["9"]
+                        ? "Choisissez une sous-station"
+                        : linked &&
+                            ["10", "11"].includes(id) &&
+                            !choices["10"].length
+                          ? v["8"]
+                            ? "Aucun poste rattaché à ce feeder"
+                            : "Choisissez un feeder"
+                          : "Sélectionner"}
+                    </option>
+                    {value && !(choices[id] ?? options).includes(value) && (
+                      <option value={value}>{value} (ancienne valeur)</option>
+                    )}{" "}
+                    {(choices[id] ?? options).map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                  {linked && id === "8" && v["8"] && !choices["10"].length && (
+                    <small role="alert">
+                      Aucun poste disponible. Vérifiez le feeder ou complétez
+                      ses postes dans Paramétrage → Réseau avant de poursuivre.
+                    </small>
+                  )}
+                </>
               ) : type === "textarea" ? (
                 <textarea {...props} rows={4} />
               ) : type === "check" ? (

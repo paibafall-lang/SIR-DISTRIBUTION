@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profil - SIR Distribution</title>
+
+<style>
+:root{
+  --blue:#063b2a;
+  --green:#00853f;
+  --green-dark:#005b2c;
+  --yellow:#f6c600;
+  --bg:#f6f9f7;
+  --white:#ffffff;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --border:#dfe8e1;
+  --success:#16823b;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:Verdana,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.app{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:clamp(280px,20vw,360px) minmax(0,1fr);
+  grid-template-rows:82px minmax(0,1fr);
+}
+
+.sidebar{
+  grid-row:1 / span 2;
+  overflow:auto;
+  padding:20px 17px;
+  color:#fff;
+  background:linear-gradient(165deg,#005b2c,#00853f,#054a28);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:7px 11px 25px;
+}
+
+.mark{
+  width:61px;
+  height:61px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:20px;
+  color:var(--green-dark);
+  background:linear-gradient(135deg,var(--yellow),#ffe67a);
+  font-size:19px;
+  font-weight:bold;
+  box-shadow:0 10px 23px rgba(0,0,0,.2);
+}
+
+.brand h1{
+  margin:0;
+  font-size:21px;
+}
+
+.brand p{
+  margin:5px 0 0;
+  font-size:11px;
+  opacity:.78;
+}
+
+.side-title{
+  margin:8px 8px 10px;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.8px;
+  opacity:.7;
+}
+
+.profile-chip{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:20px;
+  padding:13px;
+  border-radius:17px;
+  background:rgba(255,255,255,.13);
+}
+
+.chip-avatar{
+  width:38px;
+  height:38px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:rgba(255,255,255,.22);
+  font-weight:bold;
+}
+
+.chip-name{
+  font-size:12px;
+  font-weight:bold;
+}
+
+.chip-login{
+  margin-top:4px;
+  font-size:10px;
+  opacity:.76;
+}
+
+.modules-menu{
+  padding:10px;
+  border-radius:21px;
+  background:rgba(255,255,255,.10);
+}
+
+.module-tab{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:7px;
+  padding:13px 12px;
+  border:0;
+  border-radius:14px;
+  color:#fff;
+  background:rgba(255,255,255,.10);
+  font:700 12px Verdana,Arial,sans-serif;
+  text-align:left;
+  cursor:pointer;
+  transition:.18s;
+}
+
+.module-tab:last-child{
+  margin-bottom:0;
+}
+
+.module-tab:hover{
+  background:rgba(255,255,255,.27);
+}
+
+.module-icon{
+  width:31px;
+  height:31px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(255,255,255,.18);
+}
+
+.module-name{
+  min-width:0;
+  flex:1;
+}
+
+.module-procedure{
+  display:block;
+  margin-top:4px;
+  color:rgba(255,255,255,.72);
+  font-size:10px;
+  font-weight:normal;
+}
+
+.module-arrow{
+  min-width:22px;
+  padding:4px 6px;
+  border-radius:999px;
+  color:var(--blue);
+  background:#fff;
+  text-align:center;
+  font-size:10px;
+}
+
+.no-right{
+  padding:17px 8px;
+  color:rgba(255,255,255,.75);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.side-refresh,
+.side-logout{
+  width:100%;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:13px;
+  padding:12px;
+  color:#fff;
+  font:bold 12px Verdana,Arial,sans-serif;
+  cursor:pointer;
+}
+
+.side-refresh{
+  margin-top:18px;
+  background:transparent;
+}
+
+.side-logout{
+  margin-top:10px;
+  background:rgba(0,0,0,.12);
+}
+
+.side-refresh:hover,
+.side-logout:hover{
+  background:rgba(255,255,255,.13);
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:0 38px;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+}
+
+.product{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  color:var(--blue);
+  font-size:21px;
+  font-weight:bold;
+}
+
+.product-mark{
+  width:45px;
+  height:45px;
+  border-radius:15px;
+  background:linear-gradient(135deg,var(--green-dark),var(--green),var(--yellow));
+}
+
+.top-info{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.pill{
+  padding:9px 12px;
+  border-radius:999px;
+  color:var(--blue);
+  background:#edf8f0;
+  font-size:12px;
+}
+
+.pill.ok{
+  color:var(--success);
+  background:#edfcf1;
+  font-weight:bold;
+}
+
+.content{
+  grid-column:2;
+  min-width:0;
+  padding:38px 52px;
+}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  min-height:208px;
+  margin-bottom:27px;
+  padding:40px 48px;
+  border-radius:27px;
+  background:#fff;
+  box-shadow:0 12px 33px rgba(0,91,44,.06);
+}
+
+.hero:after{
+  content:"";
+  position:absolute;
+  right:-80px;
+  top:-135px;
+  width:310px;
+  height:310px;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(229,168,0,.20),rgba(246,198,0,.24));
+}
+
+.hero small,
+.hero h2,
+.hero p{
+  position:relative;
+  z-index:1;
+}
+
+.hero small{
+  color:#e5a800;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.hero h2{
+  margin:14px 0 11px;
+  color:var(--blue);
+  font-size:35px;
+  font-weight:500;
+}
+
+.hero p{
+  max-width:760px;
+  margin:0;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.7;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-bottom:25px;
+}
+
+.stat{
+  padding:19px 21px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:#fff;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat strong{
+  display:block;
+  margin-top:8px;
+  color:var(--blue);
+  font-size:28px;
+}
+
+.stat-note{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.detail{
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 8px 25px rgba(0,91,44,.05);
+}
+
+.detail-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:24px 27px;
+  border-bottom:1px solid var(--border);
+}
+
+.detail-head h3{
+  margin:0;
+  color:var(--blue);
+  font-size:21px;
+}
+
+.detail-head p{
+  margin:7px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.badge{
+  padding:8px 11px;
+  border-radius:999px;
+  color:var(--green-dark);
+  background:#e7f5ea;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.functions{
+  padding:17px;
+}
+
+.function{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:11px;
+  padding:17px;
+  border:1px solid #e8efea;
+  border-radius:14px;
+  background:#fff;
+  text-align:left;
+  cursor:pointer;
+  transition:.18s;
+}
+
+.function:last-child{
+  margin-bottom:0;
+}
+
+.function:hover{
+  border-color:var(--green);
+  background:#f5fbf6;
+  transform:translateX(2px);
+}
+
+.function-icon{
+  width:43px;
+  height:43px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  color:var(--green-dark);
+  background:linear-gradient(135deg,var(--yellow),#ffe67a);
+  font-size:17px;
+}
+
+.function-text{
+  flex:1;
+}
+
+.function-title{
+  font-size:14px;
+  font-weight:bold;
+}
+
+.function-ref{
+  margin-top:5px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.function-open{
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.empty{
+  padding:65px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.message{
+  display:none;
+  margin-bottom:18px;
+  padding:13px 15px;
+  border-radius:13px;
+  color:#9b1c1c;
+  background:#feeaea;
+  font-size:13px;
+}
+
+.message.show{
+  display:block;
+}
+
+.loader{
+  display:none;
+  position:fixed;
+  z-index:50;
+  inset:0;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.7);
+  backdrop-filter:blur(4px);
+}
+
+.loader.open{
+  display:flex;
+}
+
+.loader-box{
+  padding:24px 30px;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 18px 45px rgba(0,91,44,.24);
+  color:var(--blue);
+  font-weight:bold;
+}
+
+.spin{
+  display:inline-block;
+  width:22px;
+  height:22px;
+  margin-right:11px;
+  vertical-align:middle;
+  border:3px solid #e0ebe3;
+  border-top-color:var(--green);
+  border-radius:50%;
+  animation:spin .75s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+@media(max-width:980px){
+  .app{grid-template-columns:260px minmax(0,1fr)}
+  .content{padding:27px}
+  .topbar{padding:0 25px}
+  .hero{padding:31px}
+  .stats{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:760px){
+  .app{display:block}
+  .sidebar{min-height:auto;max-height:420px}
+  .topbar{height:68px;padding:0 16px}
+  .content{padding:18px 15px}
+  .hero{min-height:0;padding:27px 22px;border-radius:19px}
+  .hero h2{font-size:27px}
+  .stats{grid-template-columns:1fr}
+  .detail-head{align-items:flex-start;flex-direction:column}
+  .pill:not(.ok){display:none}
+}
+
+</style>
+</head>
+
+<body><div hidden><textarea id="A3"></textarea><button id="A4"></button><textarea id="A5"></textarea><textarea id="A6"></textarea><textarea id="A7"></textarea></div><script src="../bridge.js"></script>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">S</div>
+      <div>
+        <h1>SIR Distribution</h1>
+        <p>Suivi des interventions réseau</p>
+      </div>
+    </div>
+
+    <div class="side-title">MON PROFIL</div>
+
+    <div class="profile-chip">
+      <div id="sideInitial" class="chip-avatar">U</div>
+      <div>
+        <div id="sideName" class="chip-name">Chargement…</div>
+        <div id="sideLogin" class="chip-login">Utilisateur connecté</div>
+      </div>
+    </div>
+
+    <div class="side-title">MES MODULES</div>
+
+    <nav id="modulesMenu" class="modules-menu">
+      <div class="no-right">Chargement des modules…</div>
+    </nav>
+
+    <button id="refresh" class="side-refresh" type="button">
+      ↻ Actualiser mes droits
+    </button>
+
+    <button id="logout" class="side-logout" type="button">
+      ⏻ Déconnexion
+    </button>
+  </aside>
+
+  <header class="topbar">
+    <div class="product">
+      <div class="product-mark"></div>
+      SIR Distribution
+    </div>
+
+    <div class="top-info">
+      <span class="pill ok">Droits chargés</span>
+      <span id="topName" class="pill">Utilisateur</span>
+      <span id="topId" class="pill">ID : -</span>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <section class="hero">
+      <small>ESPACE PERSONNEL</small>
+      <h2>Mon profil et mes droits</h2>
+      <p>
+        Les modules accordés sont affichés dans le menu à gauche.
+        Cliquez sur un module pour y accéder.
+      </p>
+    </section>
+
+    <section class="stats">
+      <article class="stat">
+        <div class="stat-label">MODULES ACCORDÉS</div>
+        <strong id="rightCount">0</strong>
+        <div class="stat-note">Accès actifs sur votre compte</div>
+      </article>
+
+      <article class="stat">
+        <div class="stat-label">PROCÉDURES ACCESSIBLES</div>
+        <strong id="procedureCount">0</strong>
+        <div class="stat-note">Regroupement de vos droits</div>
+      </article>
+
+      <article class="stat">
+        <div class="stat-label">STATUT DU COMPTE</div>
+        <strong>Actif</strong>
+        <div id="statusNote" class="stat-note">Session sécurisée</div>
+      </article>
+    </section>
+
+    <div id="message" class="message"></div>
+
+    <section class="detail">
+      <div class="detail-head">
+        <div>
+          <h3>Modules accordés</h3>
+          <p>Les modules disponibles pour votre compte utilisateur.</p>
+        </div>
+        <span id="detailCount" class="badge">0 accès</span>
+      </div>
+
+      <div id="functions" class="functions">
+        <div class="empty">Chargement des modules…</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="loader" class="loader">
+  <div class="loader-box">
+    <span class="spin"></span>Chargement des droits…
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STATE = {
+    user: {},
+    modules: []
+  };
+
+  function el(id){
+    return document.getElementById(id);
+  }
+
+  function esc(value){
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;")
+      .replace(/'/g,"&#039;");
+  }
+
+  function findControl(names){
+    var windows = [];
+
+    try{
+      windows.push(window);
+      windows.push(window.parent);
+      windows.push(window.top);
+    }catch(e){}
+
+    for(var w=0; w<windows.length; w++){
+      var currentWindow = windows[w];
+
+      if(!currentWindow){
+        continue;
+      }
+
+      try{
+        var doc = currentWindow.document;
+
+        for(var i=0; i<names.length; i++){
+          var name = names[i];
+
+          var control =
+            doc.getElementById(name) ||
+            doc.getElementsByName(name)[0] ||
+            doc.querySelector('[data-alias="' + name + '"]');
+
+          if(control){
+            return control;
+          }
+        }
+      }catch(e){}
+    }
+
+    return null;
+  }
+
+  function setValue(control,value){
+    control.value = value;
+
+    try{
+      control.dispatchEvent(new Event("input",{bubbles:true}));
+      control.dispatchEvent(new Event("change",{bubbles:true}));
+    }catch(e){}
+  }
+
+  function busy(isBusy){
+    el("loader").classList.toggle("open",!!isBusy);
+  }
+
+  function showError(message){
+    var box = el("message");
+
+    box.textContent = message || "";
+    box.classList.toggle("show",!!message);
+  }
+
+  function requestServer(action,payload){
+    return new Promise(function(resolve,reject){
+      var actionControl = findControl(["A3","SAI_JSON_ACTION"]);
+      var buttonControl = findControl(["A4","BTN_ACTION"]);
+      var responseControl = findControl([
+        "A5",
+        "SAI_JSON_PROFIL",
+        "SAI_JSON_DATA",
+        "SAI_JSON_ACCUEIL"
+      ]);
+
+      if(!actionControl || !buttonControl || !responseControl){
+        reject(new Error("Contrôles WEBDEV A3, A4 ou A5 introuvables."));
+        return;
+      }
+
+      setValue(responseControl,"");
+
+      setValue(actionControl,JSON.stringify({
+        action:action,
+        payload:payload || {}
+      }));
+
+      var done = false;
+
+      var timer = setInterval(function(){
+        var text = String(responseControl.value || "").trim();
+
+        if(!text){
+          return;
+        }
+
+        try{
+          var response = JSON.parse(text);
+
+          if(done){
+            return;
+          }
+
+          done = true;
+          clearInterval(timer);
+          clearTimeout(timeout);
+
+          resolve(response);
+        }catch(e){}
+      },150);
+
+      var timeout = setTimeout(function(){
+        if(done){
+          return;
+        }
+
+        done = true;
+        clearInterval(timer);
+
+        reject(new Error("Aucune réponse reçue du serveur après 20 secondes."));
+      },20000);
+
+      try{
+        buttonControl.click();
+      }catch(e){
+        clearInterval(timer);
+        clearTimeout(timeout);
+        reject(e);
+      }
+    });
+  }
+
+  function openModule(module){
+    var nIDFonctionnalite = Number(module.idFonctionnalite || 0);
+
+    if(nIDFonctionnalite <= 0){
+      showError("Identifiant du module invalide.");
+      return;
+    }
+
+    var actionControl = findControl(["A3","SAI_JSON_ACTION"]);
+    var buttonControl = findControl(["A4","BTN_ACTION"]);
+
+    if(!actionControl || !buttonControl){
+      showError("Contrôles WEBDEV A3 ou A4 introuvables.");
+      return;
+    }
+
+    setValue(actionControl,JSON.stringify({
+      action:"OPEN_FUNCTIONALITY",
+      payload:{
+        idFonctionnalite:nIDFonctionnalite,
+        chemin:module.chemin || ""
+      }
+    }));
+
+    buttonControl.click();
+  }
+
+  function renderModulesMenu(){
+    var host = el("modulesMenu");
+    var modules = STATE.modules;
+
+    if(!modules.length){
+      host.innerHTML =
+        '<div class="no-right">Aucun module n’est actuellement accordé à votre compte.</div>';
+      return;
+    }
+
+    host.innerHTML = modules.map(function(module){
+      return (
+        '<button type="button" class="module-tab" data-id="' +
+        Number(module.idFonctionnalite || 0) + '">' +
+          '<span class="module-icon">▣</span>' +
+          '<span class="module-name">' +
+            esc(module.titre || "Module") +
+            '<small class="module-procedure">' +
+              esc(module.procedure || "") +
+            '</small>' +
+          '</span>' +
+          '<span class="module-arrow">→</span>' +
+        '</button>'
+      );
+    }).join("");
+
+    host.querySelectorAll("[data-id]").forEach(function(button){
+      button.addEventListener("click",function(){
+        var nID = Number(this.getAttribute("data-id"));
+
+        var module = STATE.modules.find(function(item){
+          return Number(item.idFonctionnalite || 0) === nID;
+        });
+
+        if(module){
+          openModule(module);
+        }
+      });
+    });
+  }
+
+  function renderFunctions(){
+    var host = el("functions");
+    var modules = STATE.modules;
+
+    el("detailCount").textContent = modules.length + " accès";
+
+    if(!modules.length){
+      host.innerHTML =
+        '<div class="empty">Aucun module n’est actuellement accordé à votre compte.</div>';
+      return;
+    }
+
+    host.innerHTML = modules.map(function(module){
+      return (
+        '<button type="button" class="function" data-id="' +
+        Number(module.idFonctionnalite || 0) + '">' +
+          '<span class="function-icon">✓</span>' +
+          '<span class="function-text">' +
+            '<span class="function-title">' +
+              esc(module.titre || "Module") +
+            '</span>' +
+            '<span class="function-ref">' +
+              esc(module.procedure || "") +
+              (module.reference ? " · " + esc(module.reference) : "") +
+            '</span>' +
+          '</span>' +
+          '<span class="function-open">Ouvrir →</span>' +
+        '</button>'
+      );
+    }).join("");
+
+    host.querySelectorAll("[data-id]").forEach(function(button){
+      button.addEventListener("click",function(){
+        var nID = Number(this.getAttribute("data-id"));
+
+        var module = STATE.modules.find(function(item){
+          return Number(item.idFonctionnalite || 0) === nID;
+        });
+
+        if(module){
+          openModule(module);
+        }
+      });
+    });
+  }
+
+  function countProcedures(modules){
+    var procedures = {};
+
+    modules.forEach(function(module){
+      var procedure = String(
+        module.procedure || "Autres fonctionnalités"
+      ).trim();
+
+      procedures[procedure] = true;
+    });
+
+    return Object.keys(procedures).length;
+  }
+
+  function draw(data){
+    var user = data.user || {};
+    var modules = Array.isArray(data.droits) ? data.droits : [];
+
+    STATE.user = user;
+    STATE.modules = modules;
+
+    var name = user.nom || "Utilisateur";
+    var initial = (name.charAt(0) || "U").toUpperCase();
+
+    el("sideName").textContent = name;
+    el("sideLogin").textContent = user.login || "Utilisateur connecté";
+    el("sideInitial").textContent = initial;
+
+    el("topName").textContent = name;
+    el("topId").textContent = "ID : " + (user.id || "-");
+
+    el("rightCount").textContent = modules.length;
+    el("procedureCount").textContent = countProcedures(modules);
+
+    el("statusNote").textContent =
+      user.estAuthentifieAD
+        ? "Authentifié par Active Directory"
+        : "Session SIR Distribution sécurisée";
+
+    renderModulesMenu();
+    renderFunctions();
+  }
+
+  function loadProfile(){
+    showError("");
+    busy(true);
+
+    requestServer("LOAD_PROFILE",{})
+      .then(function(data){
+        if(data.success === false){
+          throw new Error(data.message || "Impossible de charger le profil.");
+        }
+
+        draw(data);
+      })
+      .catch(function(error){
+        showError(error.message || "Impossible de charger les droits.");
+      })
+      .finally(function(){
+        busy(false);
+      });
+  }
+
+  function logout(){
+    var actionControl = findControl(["A3","SAI_JSON_ACTION"]);
+    var buttonControl = findControl(["A4","BTN_ACTION"]);
+
+    if(!actionControl || !buttonControl){
+      showError("Contrôles WEBDEV A3 ou A4 introuvables.");
+      return;
+    }
+
+    setValue(actionControl,JSON.stringify({
+      action:"LOGOUT",
+      payload:{}
+    }));
+
+    buttonControl.click();
+  }
+
+  function init(){
+    var actionControl = findControl(["A3","SAI_JSON_ACTION"]);
+    var buttonControl = findControl(["A4","BTN_ACTION"]);
+    var responseControl = findControl([
+      "A5",
+      "SAI_JSON_PROFIL",
+      "SAI_JSON_DATA",
+      "SAI_JSON_ACCUEIL"
+    ]);
+
+    if(!actionControl || !buttonControl || !responseControl){
+      setTimeout(init,300);
+      return;
+    }
+
+    el("refresh").addEventListener("click",loadProfile);
+    el("logout").addEventListener("click",logout);
+
+    loadProfile();
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "same-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+</IfModule>
+<FilesMatch "(^\.|\.(sql|log|dat|ini|bak|gz|zip)$)">
+Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+Header always set Cache-Control "private, no-store, no-cache, must-revalidate, max-age=0"
+</IfModule>

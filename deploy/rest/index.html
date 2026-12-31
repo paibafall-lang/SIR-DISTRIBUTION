@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>SIR Distribution | Console REST</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f6f5;
+      color: #073b2b;
+      font: 16px/1.55 system-ui;
+    }
+    main {
+      max-width: 900px;
+      margin: 4vh auto;
+      padding: 20px;
+    }
+    section {
+      background: white;
+      padding: 24px;
+      border: 1px solid #cadbd5;
+      border-radius: 15px;
+      margin: 18px 0;
+    }
+    h1,
+    h2 {
+      margin: 0 0 8px;
+      line-height: 1.2;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    a {
+      color: #00633b;
+    }
+    label {
+      display: block;
+      margin: 12px 0 5px;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #adc9bf;
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 100%;
+    }
+    input {
+      width: 100%;
+    }
+    button {
+      background: #006e40;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    pre {
+      background: #062f27;
+      color: #e2fff2;
+      padding: 18px;
+      overflow: auto;
+      max-height: 42vh;
+      border-radius: 10px;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    small {
+      color: #456659;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+  <main>
+    <header>
+      <strong>SIR Distribution</strong
+      ><a href="/SIR-DISTRIBUTION/">Application web</a>
+    </header>
+    <section>
+      <h1>Console REST</h1>
+      <code id="base"></code>
+      <p>
+        Testez le service utilisé par les clients mobiles et les intégrations
+        locales. Utilisez uniquement des données de test.
+      </p>
+      <label for="route">Requête GET</label>
+      <select id="route">
+        <option value="health">/health — Disponibilité</option>
+        <option value="me">/me — Mon profil</option>
+        <option value="fields">/fields — Formulaire</option>
+        <option value="interventions">
+          /interventions — Mes dossiers accessibles
+        </option>
+      </select>
+      <label for="token">Jeton d’accès, sauf pour /health</label
+      ><input
+        id="token"
+        type="password"
+        autocomplete="off"
+        placeholder="Collez le jeton sans le préfixe Bearer"
+      />
+      <p>
+        <button id="run">Exécuter la requête</button>
+        <button id="clear">Effacer</button>
+      </p>
+      <small id="status" role="status"></small>
+      <pre id="response"></pre>
+      <p><a download href="SIR.postman_collection.json">Télécharger la collection Postman</a></p><p>Dans Postman, créez une variable locale <code>sir_token</code> avec votre jeton. Complétez les données des requêtes POST avant envoi.</p><details>
+        <summary>Utiliser le service dans Postman ou avec curl</summary>
+        <p>
+          Choisissez Bearer Token dans Postman. Le service contrôle les droits
+          et la zone du compte. La liste renvoie jusqu’à 50 interventions. Pour
+          la suite, ajoutez <code>?before=</code> suivi du dernier identifiant.
+        </p>
+        <pre>
+curl.exe http://localhost/SIR-API/v1/health
+curl.exe -H "Authorization: Bearer $env:SIR_TOKEN" http://localhost/SIR-API/v1/me</pre>
+        <p>
+          Lecture par identifiant avec GET <code>/interventions/{id}</code> et
+          <code>/interventions/{id}/files/{index}</code>.
+        </p>
+        <p>
+          Création avec POST <code>/interventions</code>, correction avec POST
+          <code>/interventions/{id}/resubmit</code>, validation avec POST
+          <code>/interventions/{id}/decision</code>. Consultez le contrat dans
+          docs/api.md du projet.
+        </p>
+      </details>
+    </section>
+  </main>
+  <script src="console.js"></script>
+</html>

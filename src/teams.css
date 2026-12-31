@@ -1,0 +1,169 @@
+.sirDownload {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  font-weight: 600;
+  color: #006533;
+  padding: 0.8rem 0;
+}
+aside .sirDownload {
+  padding: 0.9rem 1rem;
+  color: #fff;
+  background: #ffffff0d;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  margin-top: 1rem;
+}
+.sirDownload:hover {
+  text-decoration: underline;
+}
+aside .sirDownload svg {
+  color: #f6c600;
+}
+.teams .teamTabs,
+.teams .teamBar,
+.teams .teamActions,
+.teams .teamSearch {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.teams .teamTabs {
+  margin-top: 1rem;
+}
+.teams .teamTabs button {
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  color: #063b28;
+}
+.teams .teamTabs button[aria-pressed="true"] {
+  background: #e1f1e8;
+  border-color: #007638;
+}
+.teams .teamBar {
+  justify-content: space-between;
+}
+.teams .teamSearch {
+  margin: 1rem 0;
+  border: 1px solid #b8c7c0;
+  border-radius: 9px;
+  padding-left: 0.8rem;
+  color: #466555;
+  flex-wrap: nowrap;
+}
+.teams .teamSearch input {
+  border: 0;
+  flex: 1;
+}
+.teams .teamScroll {
+  overflow: auto;
+}
+.teams .teamActions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.teams .teamActions button {
+  margin: 0;
+}
+.teams td button {
+  font-size: 0.9rem;
+  position: static;
+  padding: 0.55rem;
+  color: #006533;
+  border: 1px solid #cfdfd6;
+}
+.teams td button:last-child {
+  color: #a42b1f;
+}
+.teams td button:hover {
+  background: #f3f6f5;
+}
+.teams td {
+  overflow-wrap: anywhere;
+}
+.teams td button:after {
+  content: none;
+}
+.teams dialog {
+  border: none;
+  border-radius: 14px;
+  color: #063b28;
+  width: min(94vw, 38rem);
+  padding: 0;
+  max-height: 90dvh;
+}
+.teams dialog::backdrop {
+  background: #05291e80;
+}
+.teams dialog form {
+  margin: 0;
+  padding: 1.25rem;
+}
+.teams .teamBar button {
+  margin: 0;
+}
+.teams .teamGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.teams .teamGrid label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.teams .teamGrid input {
+  font-weight: 400;
+}
+.teams .teamGrid label:first-child {
+  grid-column: 1/-1;
+}
+.teams [role="alert"] {
+  color: #a42b1f;
+}
+.teams [role="status"] {
+  color: #006533;
+}
+@media (max-width: 950px) {
+  .teams .teamGrid {
+    grid-template-columns: 1fr;
+  }
+  .teams table,
+  .teams tbody,
+  .teams tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .teams thead {
+    display: none;
+  }
+  .teams td:nth-child(n) {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.4rem;
+    font-size: 0.95rem;
+    border: none;
+  }
+  .teams td[data-label]:before {
+    content: attr(data-label);
+    flex: 0 0 42%;
+    color: #52665b;
+    font-weight: 500;
+  }
+  .teams .teamActions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .teams .teamTabs button {
+    padding: 0.65rem;
+    font-size: 0.94rem;
+  }
+  .teams .teamBar .primary {
+    font-size: 1rem;
+  }
+}

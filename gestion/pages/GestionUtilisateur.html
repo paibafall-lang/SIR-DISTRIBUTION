@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SIR Distribution - Utilisateurs et droits</title>
+
+<style>
+:root{--primary:#6941c6;--primary-dark:#4c1d95;--primary-light:#f4f0ff;--accent:#7f56d9;--bg:#f8f9fc;--white:#ffffff;--text:#1d2939;--muted:#667085;--line:#eaecf0;--red:#d92d20;--green:#039855;--warning:#f79009;--shadow:0 10px 28px rgba(16,24,40,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+.app{min-height:100vh;display:flex}.side{position:fixed;inset:0 auto 0 0;width:286px;padding:22px 14px;color:#fff;display:flex;flex-direction:column;background:linear-gradient(180deg,#4b1f8a 0%,#6b3fc7 53%,#51249a 100%);box-shadow:4px 0 18px rgba(16,24,40,.10)}
+.brand{display:flex;gap:12px;align-items:center;padding:9px 10px 23px;border-bottom:1px solid rgba(255,255,255,.18)}.brand-logo{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#fff;color:var(--primary);font-size:13px;font-weight:800;letter-spacing:.5px}.brand strong{display:block;font-size:18px;letter-spacing:.2px}.brand small{color:#e9ddff;font-size:10px;font-weight:600;letter-spacing:.5px}.nav{margin-top:28px}.nav-title{padding:0 13px 10px;color:#e9ddff;font-size:11px;font-weight:800;letter-spacing:.7px}.nav button{display:flex;gap:13px;align-items:center;width:100%;margin-bottom:7px;padding:13px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:14px;font-weight:650;text-align:left;cursor:pointer;transition:.2s}.nav button:hover{background:rgba(255,255,255,.15)}.nav .logout{margin-top:18px;border:1px solid rgba(255,255,255,.28)}.nav-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:rgba(255,255,255,.16);color:#fff}.side-footer{margin-top:auto;padding:9px 10px;color:#e9ddff;font-size:11px}
+.main{width:calc(100% - 286px);min-width:0;margin-left:286px}.top{display:flex;justify-content:space-between;align-items:center;min-height:93px;padding:20px 40px;border-bottom:1px solid var(--line);background:var(--white)}.top h1{margin:0;color:#101828;font-size:24px;font-weight:700}.top p{margin:6px 0 0;color:var(--muted);font-size:14px}.session{padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#fcfcfd;text-align:right}.session strong{font-size:14px}.session small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.content{min-width:0;padding:30px 40px}.hero{position:relative;overflow:hidden;margin-bottom:24px;padding:28px 32px;border-radius:16px;background:linear-gradient(115deg,#4c1d95,#6941c6 62%,#8b5cf6);box-shadow:0 12px 24px rgba(105,65,198,.2);color:#fff}.hero:after{content:"SIR Distribution";position:absolute;right:24px;bottom:-20px;color:rgba(255,255,255,.12);font-size:76px;font-weight:800;letter-spacing:-2px}.hero>*{position:relative;z-index:1}.hero span{display:inline-block;padding:6px 10px;border-radius:20px;background:rgba(255,255,255,.17);color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px}.hero h2{margin:14px 0 7px;font-size:28px;font-weight:700}.hero p{margin:0;color:#f4f0ff}.message{display:none;margin-bottom:16px;padding:14px 16px;border-radius:10px;font-weight:600}.message.show{display:block}.message.success{background:#ecfdf3;color:var(--green);border:1px solid #abefc6}.message.error{background:#fef3f2;color:var(--red);border:1px solid #fecdca}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:22px}.tab{padding:13px 3px 11px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:650;cursor:pointer}.tab.active{border-bottom-color:var(--primary);color:var(--primary)}.panel{display:none}.panel.active{display:block}
+.card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--white);box-shadow:var(--shadow)}.card-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 23px;border-bottom:1px solid var(--line)}.card-head h3{margin:0;font-size:18px;font-weight:700;color:#101828}.card-head p{margin:6px 0 0;color:var(--muted);font-size:13px}.search{width:320px;max-width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;font:inherit}.search:focus,.modal input:focus,.modal select:focus{outline:3px solid #e9d7fe;border-color:var(--primary)}.count{display:flex;align-items:center;gap:14px;padding:13px 23px;color:var(--muted);font-size:13px}.table-wrap{overflow:auto}table{width:100%;min-width:900px;border-collapse:collapse}th{padding:13px 17px;background:#f9fafb;color:#475467;text-align:left;font-size:11px;font-weight:800;letter-spacing:.35px}td{padding:14px 17px;border-bottom:1px solid var(--line);font-size:14px}tbody tr:hover{background:#fcfaff}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold}.status.active{background:#ddf6eb;color:var(--green)}.status.inactive{background:#ffe5e9;color:var(--red)}
+.btn,.button-main,.button-light,.remove{border:0;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}.btn:hover,.button-main:hover,.button-light:hover,.remove:hover{transform:translateY(-1px);filter:brightness(.97)}.btn{padding:8px 10px;color:#fff;font-size:12px}.btn-edit,.button-main{background:var(--primary);color:#fff}.btn-delete,.remove{background:var(--red);color:#fff}.btn-delete{margin-left:7px}.button-main,.button-light{padding:11px 15px}.button-light{border:1px solid #d0d5dd;background:#fff;color:#344054}
+.rights-grid{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:22px}.user-choice{display:block;width:100%;padding:14px;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;cursor:pointer}.user-choice.selected,.user-choice:hover{background:var(--primary-light)}.user-choice.selected{box-shadow:inset 3px 0 0 var(--primary)}.user-choice strong{display:block}.user-choice small,.right-line small{display:block;margin-top:5px;color:var(--muted)}.rights-head,.right-line{display:flex;justify-content:flex-start;align-items:center;gap:28px;padding:15px 24px;border-bottom:1px solid var(--line)}.rights-head>div,.right-line>div{flex:0 1 520px;min-width:260px}.rights-head h3{margin:0}.empty{padding:45px;text-align:center;color:var(--muted)}
+.modal-bg{display:none;position:fixed;z-index:30;inset:0;align-items:center;justify-content:center;background:rgba(16,24,40,.58);backdrop-filter:blur(3px)}.modal-bg.open{display:flex}.modal{width:640px;max-width:94vw;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 24px 48px rgba(16,24,40,.22)}.modal-rights{width:760px}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 23px;background:linear-gradient(100deg,var(--primary-dark),var(--primary));color:#fff}.modal-head h3{margin:0;font-size:18px}.modal-close{border:0;background:transparent;color:#fff;font-size:29px;font-weight:bold;cursor:pointer}.modal-body{padding:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}.modal label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}.modal input[type=text],.modal input[type=email],.modal input[type=password],.modal input[type=search],.modal select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;font:inherit}.modal select{min-height:130px}.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}.functions-list{max-height:360px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}.function-item{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}.function-item:hover{background:var(--primary-light)}.function-item strong{display:block}.function-item small{display:block;color:var(--muted)}.check-all{display:flex!important;gap:9px;align-items:center;margin-top:15px}.loader{display:none;position:fixed;z-index:40;inset:0;align-items:center;justify-content:center;background:rgba(16,24,40,.50)}.loader.show{display:flex}.loader-box{padding:22px 27px;border-radius:12px;background:#fff;box-shadow:var(--shadow);font-weight:700}
+@media(max-width:900px){.side{position:static;width:100%}.app{display:block}.main{width:100%;margin:0}.content,.top{padding-left:18px;padding-right:18px}.rights-grid{grid-template-columns:1fr}.rights-head,.right-line{flex-wrap:wrap}.rights-head>div,.right-line>div{min-width:0}}
+</style>
+<style>
+/* Charte graphique alignée sur la page PROFIL SIR Distribution */
+:root{--blue:#063b2a;--violet:#007a3d;--red:#e5a800;--orange:#f6c600;--green:#00853f;--green-dark:#005b2c;--bg:#f6f9f7;--white:#fff;--text:#1f2937;--muted:#6b7280;--line:#dfe8e1;--success:#16823b;--primary:#00853f;--primary-dark:#005b2c;--primary-light:#edf8f0;--shadow:0 10px 28px rgba(0,91,44,.06)}
+html,body{min-height:100%;font-family:Verdana,Arial,sans-serif;background:var(--bg)}
+.app{min-height:100vh;display:grid;grid-template-columns:clamp(280px,20vw,360px) minmax(0,1fr);grid-template-rows:82px minmax(0,1fr)}
+.side{position:static;grid-row:1/span 2;width:auto;margin:0;padding:20px 17px;color:#fff;background:linear-gradient(165deg,#005b2c,#00853f,#054a28);box-shadow:none}
+.brand{gap:13px;padding:7px 11px 25px;border:0}.brand-logo{width:61px;height:61px;border-radius:20px;color:var(--green-dark);background:linear-gradient(135deg,var(--orange),#ffe67a);font-size:14px;box-shadow:0 10px 23px rgba(0,0,0,.2)}.brand strong{font-size:21px}.brand small{margin-top:5px;color:#fff;font-size:11px;letter-spacing:0;opacity:.78}
+.nav{padding:10px;border-radius:21px;background:rgba(255,255,255,.10)}.nav-title{margin:8px 8px 10px;padding:0;color:#fff;font-size:11px;letter-spacing:.8px;opacity:.7}.nav button{gap:11px;margin-bottom:7px;padding:13px 12px;border-radius:14px;background:rgba(255,255,255,.10);font:700 12px Verdana}.nav button:hover{background:rgba(255,255,255,.27)}.nav .logout{margin-top:18px;border:1px solid rgba(255,255,255,.28);background:transparent}.nav-icon{width:31px;height:31px;border-radius:10px;background:rgba(255,255,255,.18)}.side-footer{padding:9px 10px;color:rgba(255,255,255,.75);font-size:11px}
+.main{width:auto;margin:0}.top{min-height:82px;padding:0 38px;border-bottom:1px solid var(--line);background:#fff}.top h1{color:var(--blue);font-size:21px;font-weight:bold}.top p{font-size:12px}.session{border:0;border-radius:999px;color:var(--blue);background:#edf8f0;font-size:12px}.session small{color:var(--muted)}
+.content{grid-column:2;padding:38px 52px}.hero{min-height:208px;margin-bottom:27px;padding:40px 48px;border-radius:27px;background:#fff;box-shadow:0 12px 33px rgba(0,91,44,.06);color:var(--text)}.hero:after{content:"";right:-80px;top:-135px;bottom:auto;width:310px;height:310px;border-radius:50%;background:linear-gradient(135deg,rgba(229,168,0,.20),rgba(246,198,0,.24))}.hero span{padding:0;border-radius:0;background:transparent;color:var(--red);font-size:11px;letter-spacing:1px}.hero h2{margin:14px 0 11px;color:var(--blue);font-size:35px;font-weight:500}.hero p{max-width:720px;color:var(--muted);font-size:15px;line-height:1.7}
+.tabs{gap:8px;margin-bottom:23px;border-bottom:1px solid var(--line)}.tab{padding:13px 17px;border-bottom:4px solid transparent;color:var(--muted);font:700 12px Verdana}.tab.active{border-bottom-color:var(--orange);color:var(--green-dark)}
+.card{border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 25px rgba(0,91,44,.05)}.card-head{padding:24px 27px}.card-head h3{color:var(--blue);font-size:21px}.card-head p{font-size:12px}.search{border-color:#dfe8e1;border-radius:13px}.search:focus,.modal input:focus,.modal select:focus{outline:3px solid #dff0e4;border-color:var(--green)}.count{padding:13px 25px}.table-wrap{padding:0 17px 17px}table{border:1px solid var(--line);border-radius:14px;overflow:hidden}th{background:#edf8f0;color:var(--green-dark);font:700 11px Verdana}td{font-size:12px}tbody tr:hover{background:#f5fbf6}
+.btn-edit,.button-main{background:var(--green);color:#fff}.button-main:hover{background:var(--green-dark)}.button-light{border-color:#dfe8e1;color:var(--green-dark);background:#fff}.status.active{background:#edfcf1;color:var(--success)}
+.rights-grid{gap:18px}.user-choice.selected,.user-choice:hover{background:#f5fbf6}.user-choice.selected{box-shadow:inset 3px 0 0 var(--green)}.rights-head,.right-line{padding:17px 24px}.empty{padding:65px 20px}
+.modal-bg{background:rgba(255,255,255,.70);backdrop-filter:blur(4px)}.modal{border-radius:18px;box-shadow:0 18px 45px rgba(0,91,44,.24)}.modal-head{background:linear-gradient(135deg,var(--green-dark),var(--green));}.functions-list{border-color:var(--line)}.function-item:hover{background:#f5fbf6}.loader{background:rgba(255,255,255,.70);backdrop-filter:blur(4px)}.loader-box{border-radius:18px;color:var(--blue);box-shadow:0 18px 45px rgba(0,91,44,.24)}
+.tree-node{border-color:var(--line)}.tree-node summary{color:var(--green-dark);background:#edf8f0}
+@media(max-width:980px){.app{grid-template-columns:260px minmax(0,1fr)}.content{padding:27px}.top{padding:0 25px}.hero{padding:31px}}
+@media(max-width:760px){.app{display:block}.side{min-height:auto;max-height:330px}.top{min-height:68px;padding:0 16px}.content{padding:18px 15px}.hero{min-height:0;padding:27px 22px;border-radius:19px}.hero h2{font-size:27px}.top h1{font-size:16px}.session{display:none}}
+</style>
+<link rel="stylesheet" href="../module.css?v=1">
+</head>
+
+<body><div hidden><textarea id="A3"></textarea><button id="A4"></button><textarea id="A5"></textarea><textarea id="A6"></textarea><textarea id="A7"></textarea></div><script src="../bridge.js"></script>
+<div class="app">
+
+<aside class="side">
+  <div class="brand"><div class="brand-logo">SIR</div><div><strong>SIR Distribution</strong><small>ESPACE D'ADMINISTRATION</small></div></div>
+  <nav class="nav">
+    <div class="nav-title">NAVIGATION</div>
+    <button type="button" onclick="sendAction('LOAD_DASHBOARD',{})"><span class="nav-icon">←</span>Retour à l'accueil</button>
+    <button type="button" class="logout" onclick="sendAction('LOGOUT',{})"><span class="nav-icon">⏻</span>Déconnexion</button>
+  </nav>
+  <div class="side-footer">Administration sécurisée</div>
+</aside>
+
+<main class="main">
+<header class="top">
+  <div><h1>Utilisateurs et droits</h1><p>Administration des accès SIR Distribution.</p></div>
+  <div class="session"><strong id="sessionName">Chargement...</strong><small id="sessionLogin"></small></div>
+</header>
+
+<section class="content">
+<section class="hero"><span>ADMINISTRATION SIR Distribution</span><h2>Utilisateurs, droits et fonctionnalités</h2><p>Gérez les comptes et les accès attribués aux fonctionnalités SIR Distribution.</p></section>
+<div id="message" class="message"></div>
+
+<div class="tabs">
+  <button type="button" class="tab active" data-tab="users">Utilisateurs</button>
+  <button type="button" class="tab" data-tab="rights">Droits utilisateurs</button>
+  <button type="button" class="tab" data-tab="catalogue">Procédures et fonctionnalités</button>
+</div>
+
+<section id="panel-users" class="panel active">
+  <section class="card">
+    <div class="card-head"><div><h3>Comptes utilisateurs</h3><p>Liste des comptes SIR Distribution.</p></div><input id="searchUsers" class="search" type="search" placeholder="Rechercher un utilisateur..."></div>
+    <div id="usersCount" class="count">Chargement des utilisateurs...</div>
+    <div class="table-wrap"><table><thead><tr><th>PRÉNOM ET NOM</th><th>IDENTIFIANT</th><th>E-MAIL</th><th>TÉLÉPHONE</th><th>COMPTE</th><th>TYPE</th><th>ACTIONS</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+  </section>
+</section>
+
+<section id="panel-rights" class="panel">
+  <div class="rights-grid">
+    <section class="card"><div class="card-head"><div><h3>Utilisateurs</h3><p>Sélectionnez un compte.</p></div></div><div id="rightsUsersList"></div></section>
+    <section class="card"><div id="userRightsContent" class="empty">Sélectionnez un utilisateur pour consulter ses droits.</div></section>
+  </div>
+</section>
+
+<section id="panel-catalogue" class="panel">
+  <section class="card"><div class="card-head"><div><h3>Procédures et fonctionnalités</h3></div></div><div id="catalogueContent" class="empty">Sélectionnez un utilisateur.</div></section>
+</section>
+</section>
+</main>
+</div>
+
+<div id="userModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><h3 id="userTitle">Nouvel utilisateur</h3><button type="button" class="modal-close" data-action="close-user">×</button></div>
+    <div class="modal-body">
+      <input id="uId" type="hidden">
+      <div class="grid">
+        <div class="full"><label>Prénom et nom *</label><input id="uName" type="text"></div>
+        <div><label>Matricule / Identifiant *</label><input id="uLogin" type="text" placeholder="Saisir le matricule ou l'identifiant" autocomplete="off"></div>
+        <div><label>Téléphone</label><input id="uTelephone" type="text"></div>
+        <div class="full"><label>E-mail</label><input id="uEmail" type="email"></div>
+        <div class="full"><label id="passwordLabel">Mot de passe *</label><input id="uPassword" type="password"></div>
+        <div><label><input id="uActive" type="checkbox" checked> Compte actif</label></div>
+        <div><label><input id="uAdmin" type="checkbox"> Administrateur</label></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="button-light" data-action="close-user">Annuler</button><button type="button" class="button-main" data-action="save-user">Enregistrer</button></div>
+  </div>
+</div>
+
+<div id="addRightModal" class="modal-bg">
+  <div class="modal modal-rights">
+    <div class="modal-head"><h3>Attribuer plusieurs fonctionnalités</h3><button type="button" class="modal-close" data-action="close-right">×</button></div>
+    <div class="modal-body">
+      <label>Fonctionnalités disponibles</label>
+      <input id="searchAvailable" type="search" placeholder="Rechercher une fonctionnalité ou une procédure...">
+      <label class="check-all"><input id="checkAllFunctions" type="checkbox"> Tout sélectionner dans la liste affichée</label>
+      <div id="functionsList" class="functions-list"></div>
+      <p id="selectedCount">0 fonctionnalité sélectionnée.</p>
+    </div>
+    <div class="modal-foot"><button type="button" class="button-light" data-action="close-right">Annuler</button><button id="btnAddRights" type="button" class="button-main" data-action="confirm-rights">Ajouter les droits sélectionnés</button></div>
+  </div>
+</div>
+
+<div id="loader" class="loader"><div class="loader-box">Chargement...</div></div>
+
+<script>
+var STATE={users:[],user:{},selected:null,rights:[],catalogue:[],checked:{},queue:[],adding:false};
+var lastResponse="",polling=false;
+
+function wd(id){try{return document.getElementById(id)||window.parent.document.getElementById(id)||window[id]}catch(e){return null}}
+function value(v){if(v===null||v===undefined||String(v).toLowerCase()==="null")return "";var r=String(v);try{if(r.indexOf("Ã")>=0)r=decodeURIComponent(escape(r))}catch(e){}return r}
+function esc(v){return value(v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]})}
+function yes(v){return v===true||v===1||v==="1"||String(v).toLowerCase()==="true"}
+function id(u){return Number(u.idUtilisateur||u.IDUtilisateurs||0)}
+function show(m,t){var z=document.getElementById("message");z.textContent=value(m||"");z.className="message"+(m?" show "+(t||"success"):"")}
+function busy(b){document.getElementById("loader").classList.toggle("show",!!b)}
+
+function sendAction(action,payload){
+  var a=wd("A3"),b=wd("A4"),d=wd("A5");
+  if(!a||!b||!d){busy(false);show("Contrôles WEBDEV A3, A4 ou A5 introuvables.","error");return}
+  lastResponse="";d.value="";a.value=JSON.stringify({action:action,payload:payload||{}});b.click();
+}
+
+function tab(n){document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("active",x.dataset.tab===n)});document.querySelectorAll(".panel").forEach(function(x){x.classList.toggle("active",x.id==="panel-"+n)})}
+
+function renderUsers(){
+  var q=value(document.getElementById("searchUsers").value).toLowerCase(),h="";
+  STATE.users.filter(function(u){return[u.prenomnom,u.login,u.email,u.telephone].join(" ").toLowerCase().indexOf(q)>=0}).forEach(function(u){
+    h+="<tr><td><strong>"+esc(u.prenomnom||"-")+"</strong></td><td>"+esc(u.login||"-")+"</td><td>"+esc(u.email||"-")+"</td><td>"+esc(u.telephone||"-")+"</td><td><span class='status "+(yes(u.compteActif)?"active":"inactive")+"'>"+(yes(u.compteActif)?"Actif":"Inactif")+"</span></td><td>"+(yes(u.administrateur)?"Administrateur":"Utilisateur")+"</td><td><button type='button' class='btn btn-edit' data-action='edit-user' data-id='"+id(u)+"'>Modifier</button><button type='button' class='btn btn-delete' data-action='delete-user' data-id='"+id(u)+"'>Supprimer</button></td></tr>";
+  });
+  document.getElementById("usersBody").innerHTML=h||"<tr><td colspan='7' class='empty'>Aucun utilisateur trouvé.</td></tr>";
+  document.getElementById("usersCount").innerHTML=STATE.users.length+" utilisateur(s) chargé(s) <button type='button' class='button-main' data-action='new-user'>+ Ajouter un utilisateur</button>";
+  renderRightsUsers();
+}
+
+function renderRightsUsers(){
+  var h="";
+  STATE.users.forEach(function(u){h+="<button type='button' class='user-choice "+(STATE.selected&&id(STATE.selected)===id(u)?"selected":"")+"' data-action='select-user' data-id='"+id(u)+"'><strong>"+esc(u.prenomnom)+"</strong><small>"+esc(u.login)+"</small></button>"});
+  document.getElementById("rightsUsersList").innerHTML=h;
+}
+
+function renderRights(){
+  var h=document.getElementById("userRightsContent");
+  if(!STATE.selected){h.className="empty";h.textContent="Sélectionnez un utilisateur.";return}
+  var x="<div class='rights-head'><div><h3>"+esc(STATE.selected.prenomnom)+"</h3><small>"+esc(STATE.selected.login)+"</small></div><button type='button' class='button-main' data-action='open-right'>+ Ajouter un droit</button></div>";
+  STATE.rights.forEach(function(r){x+="<div class='right-line'><div><strong>"+esc(r.nomfonctionnalite)+"</strong><small>"+esc(r.procedures)+"</small></div><button type='button' class='remove' data-action='delete-right' data-id='"+Number(r.idDroitAccess||r.IDDroitAccess||0)+"'>Supprimer</button></div>"});
+  h.className="";h.innerHTML=x+(STATE.rights.length?"":"<div class='empty'>Aucune fonctionnalité attribuée.</div>");
+}
+
+function openUser(n){
+  var u=STATE.users.find(function(x){return id(x)===n})||{},login=document.getElementById("uLogin");
+  document.getElementById("uId").value=n||0;document.getElementById("uName").value=value(u.prenomnom);document.getElementById("uEmail").value=value(u.email);document.getElementById("uTelephone").value=value(u.telephone);document.getElementById("uPassword").value="";document.getElementById("uActive").checked=n?yes(u.compteActif):true;document.getElementById("uAdmin").checked=yes(u.administrateur);document.getElementById("userTitle").textContent=n?"Modifier l'utilisateur":"Nouvel utilisateur";document.getElementById("passwordLabel").textContent=n?"Mot de passe (laisser vide pour conserver)":"Mot de passe *";
+  login.value=n?value(u.login):"";
+  document.getElementById("userModal").classList.add("open");
+}
+
+function checkedIds(){return Object.keys(STATE.checked).filter(function(k){return STATE.checked[k]}).map(Number)}
+function renderAvailable(){
+  var q=value(document.getElementById("searchAvailable").value).toLowerCase(),a=STATE.catalogue.filter(function(f){return[f.nomfonctionnalite,f.procedures].join(" ").toLowerCase().indexOf(q)>=0}),h=document.getElementById("functionsList");
+  h.innerHTML=a.map(function(f){var n=Number(f.idFonctionnalite||f.IDFonctionnalites);return"<label class='function-item'><input class='fc' type='checkbox' value='"+n+"'"+(STATE.checked[n]?" checked":"")+"><span><strong>"+esc(f.nomfonctionnalite)+"</strong><small>"+esc(f.procedures)+"</small></span></label>"}).join("")||"<div class='empty'>Aucune fonctionnalité disponible.</div>";
+  h.querySelectorAll(".fc").forEach(function(c){c.onchange=function(){STATE.checked[this.value]=this.checked;countChecked()}});
+  countChecked();
+}
+function countChecked(){var a=checkedIds();document.getElementById("selectedCount").textContent=a.length+" fonctionnalité(s) sélectionnée(s) sur "+STATE.catalogue.length+".";document.getElementById("btnAddRights").disabled=!a.length}
+function nextRight(){if(!STATE.queue.length){STATE.adding=false;document.getElementById("addRightModal").classList.remove("open");selectUser(id(STATE.selected));return}busy(true);sendAction("ADD_USER_RIGHT",{idUtilisateur:id(STATE.selected),idFonctionnalite:STATE.queue[0]})}
+function selectUser(n){STATE.selected=STATE.users.find(function(u){return id(u)===n})||null;STATE.rights=[];renderRightsUsers();renderRights();busy(true);sendAction("LOAD_USER_RIGHTS",{idUtilisateur:n})}
+
+function handle(r){
+  if(r.action==="LOAD_SECURITY_DATA"){STATE.users=r.users||[];STATE.user=r.user||{};document.getElementById("sessionName").textContent=value(STATE.user.nom)||"Administrateur";document.getElementById("sessionLogin").textContent=value(STATE.user.login);renderUsers();busy(false);return}
+  if(r.action==="LOAD_USER_RIGHTS"){if(!r.success){busy(false);show(r.message,"error");return}STATE.rights=r.droits||[];STATE.catalogue=r.fonctionnalitesDisponibles||[];renderRights();busy(false);return}
+  if(r.action==="ADD_USER_RIGHT"&&STATE.adding){if(!r.success){STATE.adding=false;busy(false);show(r.message,"error");return}STATE.queue.shift();nextRight();return}
+  if((r.action==="SAVE_USER"||r.action==="DELETE_USER")&&r.success){document.getElementById("userModal").classList.remove("open");show(r.message,"success");loadUsers();return}
+  if(r.action==="DELETE_USER_RIGHT"&&r.success){selectUser(id(STATE.selected));return}
+  if(r.success===false){busy(false);show(r.message,"error")}
+}
+function read(){var d=wd("A5"),r=d&&d.value?d.value.trim():"";if(!r||r===lastResponse)return;lastResponse=r;try{handle(JSON.parse(r))}catch(e){busy(false);show("Réponse JSON invalide.","error")}}
+function loadUsers(){busy(true);sendAction("LOAD_SECURITY_DATA",{})}
+
+document.getElementById("searchUsers").oninput=renderUsers;
+document.getElementById("searchAvailable").oninput=renderAvailable;
+document.getElementById("checkAllFunctions").onchange=function(){var b=this.checked;document.querySelectorAll(".fc").forEach(function(c){c.checked=b;STATE.checked[c.value]=b});countChecked()};
+document.querySelectorAll(".tab").forEach(function(x){x.onclick=function(){tab(x.dataset.tab)}});
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();var a=b.dataset.action,n=Number(b.dataset.id||0);
+  if(a==="new-user")openUser(0);
+  if(a==="edit-user")openUser(n);
+  if(a==="close-user")document.getElementById("userModal").classList.remove("open");
+  if(a==="save-user"){var p={idUtilisateur:Number(document.getElementById("uId").value),prenomnom:document.getElementById("uName").value.trim(),login:document.getElementById("uLogin").value.trim(),email:document.getElementById("uEmail").value.trim(),telephone:document.getElementById("uTelephone").value.trim(),motDePasse:document.getElementById("uPassword").value,compteActif:document.getElementById("uActive").checked?1:0,administrateur:document.getElementById("uAdmin").checked?1:0};if(!p.prenomnom||!p.login||(!p.idUtilisateur&&!p.motDePasse)){show("Nom, identifiant et mot de passe obligatoires.","error");return}busy(true);sendAction("SAVE_USER",p)}
+  if(a==="delete-user"&&confirm("Supprimer cet utilisateur et tous ses droits ?")){busy(true);sendAction("DELETE_USER",{idUtilisateur:n})}
+  if(a==="select-user")selectUser(n);
+  if(a==="open-right"){STATE.checked={};document.getElementById("searchAvailable").value="";renderAvailable();document.getElementById("addRightModal").classList.add("open")}
+  if(a==="close-right")document.getElementById("addRightModal").classList.remove("open");
+  if(a==="confirm-rights"){var ids=checkedIds();if(!ids.length)return;STATE.queue=ids;STATE.adding=true;nextRight()}
+  if(a==="delete-right"&&confirm("Supprimer ce droit ?")){busy(true);sendAction("DELETE_USER_RIGHT",{idDroitAccess:n})}
+});
+
+(function init(){if(wd("A3")&&wd("A4")&&wd("A5")){if(!polling){polling=true;setInterval(read,250)}loadUsers()}else setTimeout(init,250)})();
+</script>
+<style>
+#functionalityModal select{min-height:44px;height:46px;width:100%;background:white;color:#063b2a;border:1px solid #a4c8b8;border-radius:8px;padding:8px;font:inherit}#functionError{color:#a62020}.tree-tools{display:flex;flex-wrap:wrap;gap:12px;padding:20px;border-bottom:1px solid var(--line)}.tree-node{margin:16px 22px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.tree-node summary{padding:15px;background:var(--primary-light);color:var(--primary-dark);font-weight:700;cursor:pointer}.tree-leaf{padding:14px 32px;border-top:1px solid var(--line)}.tree-leaf small{display:block;color:var(--muted);margin-top:4px}
+</style>
+<div id="procedureModal" class="modal-bg"><div class="modal"><div class="modal-head"><h3>Ajouter une procédure</h3><button type="button" class="modal-close" data-action="close-procedure">×</button></div><div class="modal-body"><div class="grid"><div class="full"><label>Libellé *</label><input id="newProcedureName" type="text"></div><div class="full"><label>Référence *</label><input id="newProcedureRef" type="text"></div><div class="full"><label>Détails</label><input id="newProcedureDetails" type="text"><p id="procedureError" role="alert" style="color:#a62020"></p></div></div></div><div class="modal-foot"><button type="button" class="button-light" data-action="close-procedure">Annuler</button><button type="button" class="button-main" data-action="save-procedure">Enregistrer</button></div></div></div>
+<div id="functionalityModal" class="modal-bg"><div class="modal"><div class="modal-head"><h3>Ajouter une fonctionnalité</h3><button type="button" class="modal-close" data-action="close-functionality">×</button></div><div class="modal-body"><div class="grid"><div class="full"><label>Procédure *</label><select id="newFunctionProcedure" required aria-label="Choisir une procédure"><option value="">Chargement des procédures…</option></select><small id="newFunctionProcedureHelp">Choisissez la procédure à laquelle rattacher cette fonctionnalité.</small></div><div class="full"><label>Fonctionnalité *</label><input id="newFunctionName" type="text"></div><div class="full"><label>Référence *</label><input id="newFunctionRef" type="text"></div><div class="full"><label for="newFunctionPath">Page SIR Distribution *</label><select id="newFunctionPath" required><option value="">Choisir une page</option><option value="Transformateur">Transformateurs de mesure</option><option value="facturation">Facturation</option><option value="bulletinessaie">Bulletins d’essai</option><option value="Interventions">Interventions et brouillons</option><option value="Cartographie">Cartographie</option><option value="Parametrage">Paramétrage</option><option value="Equipes">Équipes et véhicules</option><option value="Rapports">Rapports et export CSV</option><option value="Validation">Validation des interventions</option><option value="Reinitialisation">Réinitialisation des interventions</option></select><p id="functionError" role="alert"></p></div></div></div><div class="modal-foot"><button type="button" class="button-light" data-action="close-functionality">Annuler</button><button type="button" class="button-main" data-action="save-functionality">Enregistrer</button></div></div></div>
+<script>
+STATE.procedures=[];
+
+const lookup=id=>document.getElementById(id);
+let catalogueRequest=0, preferredProcedure="";
+async function loadProcedures(){
+ const seq=++catalogueRequest;
+ const result=await parent.senedis("LOAD_PROCEDURES_FUNCTIONALITIES",{});
+ if(seq!==catalogueRequest)return false;
+ if(!result.success){show(result.message,"error");return false}
+ STATE.procedures=result.procedures;
+ renderProcedures();
+ return true;
+}
+function renderProcedures(){
+ const host=lookup("catalogueContent");
+ host.className="";
+ host.innerHTML='<div class="tree-tools"><button type="button" class="button-main" data-action="open-procedure">+ Ajouter une procédure</button><button type="button" class="button-light" data-action="open-functionality">+ Ajouter une fonctionnalité</button></div>';
+ if(!STATE.procedures.length)host.insertAdjacentHTML("beforeend",'<p class="empty">Ajoutez une procédure pour commencer.</p>');
+ for(const proc of STATE.procedures){
+  const box=document.createElement("details");box.open=true;box.className="tree-node";
+  const summary=document.createElement("summary");
+  summary.textContent=proc.procedures+" · "+(Number(proc.actif)?"Active":"Inactive");
+  box.append(summary);
+  for(const f of proc.fonctionnalites){
+   const line=document.createElement("div");line.className="tree-leaf";
+   line.textContent=[f.nomfonctionnalite,f.reference,f.chemin].filter(Boolean).join(" · ");
+   box.append(line);
+  }
+  if(!proc.fonctionnalites.length)box.insertAdjacentHTML("beforeend",'<div class="tree-leaf">Aucune fonctionnalité.</div>');
+  host.append(box);
+ }
+}
+function showProcedures(){
+ const list=lookup("newFunctionProcedure");
+ list.replaceChildren(new Option("Choisir une procédure",""));
+ for(const proc of STATE.procedures)if(Number(proc.actif))list.add(new Option(proc.procedures+(Number(proc.actif)?"":" (inactive)"),String(proc.idProcedure)));
+ list.onchange=()=>{
+  const proc=STATE.procedures.find(p=>String(p.idProcedure)===list.value);
+  lookup("newFunctionProcedureHelp").textContent=proc&&!Number(proc.actif)?"Procédure inactive. La fonctionnalité restera invisible dans le profil.":"Validation et réinitialisation nécessitent aussi le droit Interventions.";
+ };
+ list.onchange();
+}
+document.querySelector('[data-tab="catalogue"].tab').addEventListener("click",loadProcedures);
+document.addEventListener("click",async event=>{
+ const btn=event.target.closest("[data-action]");
+ if(!btn)return;
+ const action=btn.dataset.action;
+ if(!/^(open|close|save)-(procedure|functionality)$/.test(action))return;
+ event.preventDefault();
+ const feature=action.endsWith("functionality");
+ const modal=lookup(feature?"functionalityModal":"procedureModal");
+ const error=lookup(feature?"functionError":"procedureError");
+ if(action.startsWith("close")){modal.classList.remove("open");return}
+ btn.disabled=true;
+ try{
+  if(action.startsWith("open")){
+   error.textContent="";
+   if(feature){
+    if(!await loadProcedures())return;
+    if(!STATE.procedures.length){show("Ajoutez d’abord une procédure.","error");return}
+    showProcedures();error.textContent="";
+   }
+   modal.querySelectorAll("input,select").forEach(c=>c.value="");
+   if(feature && preferredProcedure)lookup("newFunctionProcedure").value=preferredProcedure;
+   modal.classList.add("open");
+   lookup(feature?"newFunctionProcedure":"newProcedureName").focus();return;
+  }
+  const val=id=>lookup(id).value.trim();
+  const payload=feature?{idProcedure:Number(val("newFunctionProcedure")),nomFonctionnalite:val("newFunctionName"),reference:val("newFunctionRef"),chemin:val("newFunctionPath")}:{procedure:val("newProcedureName"),reference:val("newProcedureRef"),details:val("newProcedureDetails")};
+  if(!feature&&(!payload.procedure||!payload.reference)){
+   error.textContent="Renseignez le libellé et la référence de la procédure.";return;
+  }
+  if(feature&&(!payload.idProcedure||!payload.nomFonctionnalite||!payload.reference||!payload.chemin)){
+   error.textContent="Sélectionnez une procédure et une page, puis renseignez le nom et la référence.";return;
+  }
+  const result=await parent.senedis(feature?"ADD_FUNCTIONALITY":"ADD_PROCEDURE",payload);
+  if(!result.success){error.textContent=result.message;return}
+  if(!feature)preferredProcedure=String(result.idProcedure||"");
+  else if(STATE.selected)selectUser(id(STATE.selected));
+  modal.classList.remove("open");show(result.message,"success");await loadProcedures();
+ }finally{btn.disabled=false}
+});
+async function startCatalogue(){
+ const section=location.hash.slice(1);
+ if(section==="rights")tab("rights");
+ if(["procedure","functionality"].includes(section))tab("catalogue");
+ if(await loadProcedures() && ["procedure","functionality"].includes(section)){
+  document.querySelector('[data-action="open-'+section+'"]').click();
+ }
+}
+startCatalogue();
+</script>
+</body>
+</html>

@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIR Distribution - Bulletins d'essai</title>
+
+<style>
+:root{
+    --green:#00853f;--dark:#005b2c;--yellow:#f6c600;--blue:#244262;
+    --bg:#f3f7f4;--line:#d7e5da;--text:#193227;--muted:#687a70;
+    --danger:#b42318;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+    position:fixed;inset:0 auto 0 0;width:265px;color:#fff;
+    background:linear-gradient(180deg,var(--dark),var(--green))
+}
+.brand{display:flex;align-items:center;gap:12px;padding:28px 22px;border-bottom:1px solid #ffffff27}
+.mark{
+    display:grid;place-items:center;width:54px;height:54px;border-radius:17px;
+    color:var(--dark);background:var(--yellow);font-size:25px;font-weight:bold
+}
+.brand strong{display:block;font-size:22px}
+.brand span{display:block;margin-top:5px;color:#d6f0df;font-size:12px}
+.side-title{margin:24px 20px 10px;color:#b9e7c8;font-size:11px;font-weight:bold;letter-spacing:1px}
+.side-item{display:flex;gap:10px;margin:0 12px;padding:14px;border-radius:12px;background:#ffffff18;font-size:14px;font-weight:bold}
+.side-home{
+    width:calc(100% - 24px);margin:18px 12px;padding:13px;border:1px solid #ffffff45;
+    border-radius:10px;color:#fff;background:transparent;font-weight:bold
+}
+.side-home:hover{background:#ffffff18}
+.content{width:100%;margin-left:265px}
+.topbar{
+    display:flex;justify-content:space-between;align-items:center;min-height:96px;
+    padding:18px 35px;background:#fff;border-bottom:1px solid var(--line)
+}
+.topbar h1{margin:0;color:var(--dark);font-size:23px}
+.topbar p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.badge{padding:9px 13px;border-radius:20px;color:var(--green);background:#e9f8ed;font-size:12px;font-weight:bold}
+.page{padding:28px 35px 45px}
+.hero{margin-bottom:20px;padding:27px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--dark),var(--green))}
+.eyebrow{color:#ffe780;font-size:11px;font-weight:bold;letter-spacing:1.4px}
+.hero h2{margin:9px 0;font-size:28px}.hero p{margin:0;color:#e1f3e7}
+.card{margin-bottom:20px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.toolbar{display:grid;grid-template-columns:1fr 1fr 1.6fr auto auto;gap:12px;padding:18px}
+.field label{display:block;margin-bottom:6px;color:#365444;font-size:12px;font-weight:bold}
+input,textarea,select{
+    width:100%;min-height:39px;padding:9px 11px;border:1px solid #bfd6c5;border-radius:9px;outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #00853f1b}
+input[readonly]{color:#68756e;background:#f3f7f4}
+textarea{min-height:88px;resize:vertical}
+.btn{min-height:40px;padding:9px 14px;border:0;border-radius:9px;font-size:12px;font-weight:bold}
+.btn-primary{color:#fff;background:var(--green)}.btn-primary:hover{background:var(--dark)}
+.btn-yellow{color:#314018;background:var(--yellow)}.btn-danger{color:#fff;background:var(--danger)}
+.btn-light{border:1px solid var(--line);color:#355244;background:#fff}
+.btn-print{color:#fff;background:var(--blue)}.mini{min-height:31px;padding:6px 9px;font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.section-head h3{margin:0;color:var(--dark)}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.count{padding:7px 11px;border-radius:16px;color:var(--green);background:#edf8ef;font-size:12px;font-weight:bold}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid #e7efe9;text-align:left;font-size:12px}
+th{color:#fff;background:var(--blue);white-space:nowrap}tr:hover td{background:#f7fbf8}
+.empty td,.empty{padding:28px;color:var(--muted);text-align:center;font-style:italic}
+.status{display:inline-block;padding:5px 8px;border-radius:12px;font-size:10px;font-weight:bold}
+.status.done{color:#087532;background:#e7f7eb}.status.todo{color:#9a6500;background:#fff4ca}
+.message{display:none;margin-bottom:15px;padding:12px 15px;border-radius:10px;font-size:13px}
+.message.show{display:block}.message.error{color:#a51d17;background:#fff0ee;border:1px solid #ffd0cb}
+.message.success{color:#087532;background:#e8f8eb;border:1px solid #bde7c7}
+.message.info{color:#244262;background:#edf3ff;border:1px solid #cfddf5}
+.modal{
+    position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
+    padding:22px;background:#10251b88
+}
+.modal.open{display:flex}
+.modal-box{
+    display:flex;flex-direction:column;width:min(1280px,100%);max-height:calc(100vh - 44px);
+    border-radius:18px;background:#fff;overflow:hidden
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:19px 24px;color:#fff;background:var(--green)}
+.modal-head h2{margin:0;font-size:20px}.modal-head p{margin:5px 0 0;color:#dff4e5;font-size:12px}
+.close{border:0;color:#fff;background:transparent;font-size:28px}
+.modal-body{padding:24px;overflow:auto}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.span2{grid-column:span 2}
+.tc-search{display:flex;gap:8px}.tc-search input{flex:1}
+.tc-results{
+    display:none;max-height:220px;margin-top:8px;overflow:auto;border:1px solid var(--line);
+    border-radius:9px;background:#fff
+}
+.tc-results.show{display:block}
+.tc-result{
+    display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px;border:0;
+    border-bottom:1px solid #e8efea;background:#fff;text-align:left
+}
+.tc-result:last-child{border-bottom:0}.tc-result:hover{background:#edf9f0}
+.tc-result strong{display:block;color:var(--dark);font-size:13px}
+.tc-result small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.tc-result span{color:var(--green);font-size:11px;font-weight:bold}
+.subhead{margin:24px 0 10px;padding-bottom:10px;border-bottom:2px solid #e0eee3;color:var(--dark);font-weight:bold}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.loader{
+    position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;
+    background:#10251b55
+}
+.loader.open{display:flex}.loader-box{padding:17px 21px;border-radius:12px;color:var(--dark);background:#fff;font-weight:bold}
+.spin{
+    display:inline-block;width:16px;height:16px;margin-right:8px;border:3px solid #dbe8de;
+    border-top-color:var(--green);border-radius:50%;vertical-align:middle;animation:spin .7s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.toolbar{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 1}}
+@media(max-width:720px){.sidebar{display:none}.content{margin-left:0}.topbar,.page{padding-left:16px;padding-right:16px}.badge{display:none}.toolbar,.form-grid{grid-template-columns:1fr}.span2{grid-column:1}.actions{flex-wrap:wrap}}
+</style>
+<link rel="stylesheet" href="../module.css?v=1">
+</head>
+
+<body><div hidden><textarea id="A3"></textarea><button id="A4"></button><textarea id="A5"></textarea><textarea id="A6"></textarea><textarea id="A7"></textarea></div><script src="../bridge.js"></script><script src="../print.js"></script>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="mark">S</div>
+            <div>
+                <strong>SIR Distribution</strong>
+                <span>Suivi des interventions réseau</span>
+            </div>
+        </div>
+
+        <div class="side-title">ESSAIS ET CONTRÔLES</div>
+
+        <div class="side-item">
+            <span>▣</span>
+            <span>Bulletins d'essai</span>
+        </div>
+
+        <button id="BTN_RETOUR_ACCUEIL" class="side-home" type="button">
+            ⌂ Retour à l'accueil
+        </button>
+    </aside>
+
+    <div class="content">
+        <header class="topbar">
+            <div>
+                <h1>SIR Distribution</h1>
+                <p>Gestion des essais de transformateurs TI / TP</p>
+            </div>
+            <div class="badge">● Session active</div>
+        </header>
+
+        <main class="page">
+            <section class="hero">
+                <div class="eyebrow">ESSAIS ET CONTRÔLES</div>
+                <h2>Bulletins d'essai</h2>
+                <p>Création, modification et impression des bulletins d'essai.</p>
+            </section>
+
+            <div id="MESSAGE" class="message"></div>
+
+            <section class="card">
+                <div class="toolbar">
+                    <div class="field">
+                        <label for="DATE_DEBUT">Date début</label>
+                        <input id="DATE_DEBUT" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label for="DATE_FIN">Date fin</label>
+                        <input id="DATE_FIN" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label for="RECHERCHE">Recherche</label>
+                        <input id="RECHERCHE" placeholder="Client, facture ou N° TC">
+                    </div>
+
+                    <button id="BTN_RECHERCHER" class="btn btn-primary" type="button">
+                        ↻ Actualiser
+                    </button>
+
+                    <button id="BTN_NOUVEAU" class="btn btn-yellow" type="button">
+                        + Nouveau bulletin
+                    </button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="section-head">
+                    <div>
+                        <h3>Bulletins d'essai enregistrés</h3>
+                        <p>Double-cliquez une ligne ou cliquez sur Modifier.</p>
+                    </div>
+                    <div id="COUNT" class="count">0 élément</div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° bulletin</th>
+                                <th>N° TC</th>
+                                <th>Client</th>
+                                <th>N° facture</th>
+                                <th>Appareil utilisé</th>
+                                <th>Date</th>
+                                <th>N° essai</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="TB_LISTE">
+                            <tr class="empty">
+                                <td colspan="9">Chargement...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="MODAL" class="modal">
+    <div class="modal-box">
+        <header class="modal-head">
+            <div>
+                <h2 id="TITLE_MODAL">Fiche Bulletin d'essai</h2>
+                <p>Saisie des caractéristiques et essais de contrôle.</p>
+            </div>
+            <button id="BTN_FERMER" class="close" type="button">×</button>
+        </header>
+
+        <div class="modal-body">
+            <input id="ID_BULLETIN" type="hidden">
+            <input id="ID_FACTURE" type="hidden">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label>N° bulletin</label>
+                    <input id="NUMERO_BULLETIN" readonly placeholder="Généré à l'enregistrement">
+                </div>
+
+                <div class="field">
+                    <label>N° facture</label>
+                    <input id="NUMERO_FACTURE" readonly>
+                </div>
+
+                <div class="field span2">
+                    <label>Client</label>
+                    <input id="CLIENT" readonly>
+                </div>
+
+                <div class="field span2">
+                    <label>Rechercher un transformateur de mesure</label>
+
+                    <div class="tc-search">
+                        <input id="RECHERCHE_TC"
+                               placeholder="N° TC, type, fabricant, RT, classe, puissance...">
+
+                        <button id="BTN_RECHERCHER_TC" class="btn btn-primary" type="button">
+                            Rechercher
+                        </button>
+                    </div>
+
+                    <div id="TC_RESULTS" class="tc-results"></div>
+                </div>
+
+                <div class="field span2">
+                    <label>N° TC / transformateur *</label>
+                    <input id="NUMERO_TC" placeholder="Sélectionnez un TC ou saisissez son numéro">
+                </div>
+
+                <div class="field span2">
+                    <label>Appareil utilisé</label>
+                    <input id="APPAREIL">
+                </div>
+
+                <div class="field">
+                    <label>Date *</label>
+                    <input id="DATE_ESSAI" type="date">
+                </div>
+
+                <div class="field">
+                    <label>N° essai</label>
+                    <input id="NUMERO_ESSAI">
+                </div>
+
+                <div class="field"><label>Primaire</label><input id="PRIMAIRE"></div>
+                <div class="field"><label>Secondaire 1</label><input id="SECONDAIRE1"></div>
+                <div class="field"><label>Secondaire 2</label><input id="SECONDAIRE2"></div>
+                <div class="field"><label>Classe 1</label><input id="CLASSE1"></div>
+                <div class="field"><label>Classe 2</label><input id="CLASSE2"></div>
+                <div class="field"><label>P (VA1)</label><input id="PVA1"></div>
+                <div class="field"><label>P (VA2)</label><input id="PVA2"></div>
+                <div class="field"><label>Tension isolement UI</label><input id="TENSION_ISOLEMENT"></div>
+                <div class="field"><label>Classe surtensite (ITH)</label><input id="CLASSE_SURTENSITE"></div>
+
+                <div class="field span2">
+                    <label>Observations</label>
+                    <textarea id="OBSERVATIONS">RAS</textarea>
+                </div>
+            </div>
+
+            <div class="subhead">Essais de contrôle</div>
+
+            <button id="BTN_AJOUTER_ESSAI" class="btn btn-primary mini" type="button">
+                + Ajouter un essai
+            </button>
+
+            <div class="table-wrap" style="margin-top:14px">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>P. et masse</th>
+                            <th>1 S et masse</th>
+                            <th>2 S et masse</th>
+                            <th>P. et 1 S</th>
+                            <th>P. et 2 S</th>
+                            <th>U essai</th>
+                            <th>P1 - 1S1</th>
+                            <th>P1 - 2S1</th>
+                            <th>P / 1S</th>
+                            <th>P / 2S</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="TESTS">
+                        <tr class="empty">
+                            <td colspan="12">Aucun essai saisi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="actions">
+                <button id="BTN_ANNULER" class="btn btn-light" type="button">Annuler</button>
+                <button id="BTN_SUPPRIMER" class="btn btn-danger" type="button">Supprimer</button>
+                <button id="BTN_ENREGISTRER" class="btn btn-yellow" type="button">
+                    ✓ Enregistrer le bulletin et les essais
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="MODAL_ESSAI" class="modal">
+    <div class="modal-box" style="max-width:800px">
+        <header class="modal-head">
+            <div>
+                <h2 id="TITLE_ESSAI">Ajouter un essai de contrôle</h2>
+                <p>Résultats du contrôle du transformateur.</p>
+            </div>
+            <button id="BTN_FERMER_ESSAI" class="close" type="button">×</button>
+        </header>
+
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="field"><label>P. et masse</label><input id="EC_P_MASSE"></div>
+                <div class="field"><label>1 S et masse</label><input id="EC_S1_MASSE"></div>
+                <div class="field"><label>2 S et masse</label><input id="EC_S2_MASSE"></div>
+                <div class="field"><label>P. et 1 S</label><input id="EC_P_S1"></div>
+                <div class="field"><label>P. et 2 S</label><input id="EC_P_S2"></div>
+                <div class="field"><label>U essai</label><input id="EC_U_ESSAI"></div>
+
+                <div class="field">
+                    <label>Concordance P1 - 1S1</label>
+                    <select id="EC_CONCORDANCE"><option>Bonne</option><option>Mauvaise</option></select>
+                </div>
+
+                <div class="field">
+                    <label>Concordance P1 - 2S1</label>
+                    <select id="EC_CONCORDANCE_2"><option>Bonne</option><option>Mauvaise</option></select>
+                </div>
+
+                <div class="field">
+                    <label>Rapport P1 - 1S1</label>
+                    <select id="EC_RAPPORT"><option>Bon</option><option>Mauvais</option></select>
+                </div>
+
+                <div class="field">
+                    <label>Rapport P1 - 2S1</label>
+                    <select id="EC_RAPPORT_2"><option>Bon</option><option>Mauvais</option></select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="BTN_ANNULER_ESSAI" class="btn btn-light" type="button">Annuler</button>
+                <button id="BTN_ENREGISTRER_ESSAI" class="btn btn-yellow" type="button">
+                    ✓ Valider l'essai
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="LOADER" class="loader">
+    <div class="loader-box"><span class="spin"></span>Traitement en cours...</div>
+</div>
+
+<script>
+(function() {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    let selection = null;
+    let essais = [];
+    let indexEssai = -1;
+
+    function esc(valeur) {
+        return String(valeur == null ? "" : valeur)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function iso(date) {
+        return date.toISOString().slice(0, 10);
+    }
+
+    function set(id, valeur) {
+        $(id).value = valeur == null ? "" : valeur;
+    }
+
+    function message(texte, type) {
+        const zone = $("MESSAGE");
+        zone.textContent = texte || "";
+        zone.className = "message" + (texte ? " show " + (type || "info") : "");
+    }
+
+    function busy(etat) {
+        $("LOADER").classList.toggle("open", !!etat);
+    }
+
+    function find(alias) {
+        const visites = [];
+
+        function chercher(fenetre) {
+            if (!fenetre || visites.includes(fenetre)) return null;
+            visites.push(fenetre);
+
+            try {
+                const doc = fenetre.document;
+
+                const champ =
+                    doc.getElementById(alias) ||
+                    doc.getElementsByName(alias)[0] ||
+                    doc.querySelector('[data-alias="' + alias + '"]') ||
+                    doc.querySelector('[data-name="' + alias + '"]');
+
+                if (champ) return champ;
+
+                for (let i = 0; i < fenetre.frames.length; i++) {
+                    const resultat = chercher(fenetre.frames[i]);
+                    if (resultat) return resultat;
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        return chercher(window) ||
+               chercher(window.parent) ||
+               chercher(window.top);
+    }
+
+    function put(champ, valeur) {
+        champ.value = valeur;
+
+        try {
+            champ.dispatchEvent(new Event("input", {bubbles:true}));
+            champ.dispatchEvent(new Event("change", {bubbles:true}));
+            champ.dispatchEvent(new Event("blur", {bubbles:true}));
+        } catch (e) {}
+    }
+
+    /*
+        Compatible avec le BTN_ACTION actuel de PAGE_BulletinEssai.
+        A3 = SAI_JSON_ACTION
+        A4 = BTN_ACTION
+        A5 = SAI_JSON_DATA
+    */
+    function call(action, payload) {
+        return new Promise((resolve, reject) => {
+            const debut = Date.now();
+            let envoye = false;
+            let timer = null;
+
+            function terminer() {
+                if (timer) clearInterval(timer);
+                timer = null;
+            }
+
+            timer = setInterval(() => {
+                const a3 = find("A3") || find("SAI_JSON_ACTION");
+                const a4 = find("A4") || find("BTN_ACTION");
+                const a5 = find("A5") || find("SAI_JSON_DATA");
+
+                if (!a3 || !a4 || !a5) {
+                    if (Date.now() - debut > 20000) {
+                        terminer();
+                        reject(new Error("Contrôles WebDev A3, A4 ou A5 introuvables."));
+                    }
+                    return;
+                }
+
+                if (!envoye) {
+                    envoye = true;
+
+                    put(a5, "");
+
+                    put(a3, JSON.stringify({
+                        action: action,
+                        payload: payload || {}
+                    }));
+
+                    setTimeout(() => {
+                        try {
+                            a4.click();
+                        } catch (e) {
+                            terminer();
+                            reject(new Error("Impossible d'exécuter BTN_ACTION."));
+                        }
+                    }, 300);
+
+                    return;
+                }
+
+                const jsonRetour = String(a5.value || "").trim();
+
+                if (!jsonRetour) {
+                    if (Date.now() - debut > 20000) {
+                        terminer();
+                        reject(new Error("Aucune réponse serveur après 20 secondes."));
+                    }
+                    return;
+                }
+
+                try {
+                    const reponse = JSON.parse(jsonRetour);
+
+                    put(a5, "");
+                    terminer();
+
+                    resolve(reponse);
+
+                } catch (e) {
+                    if (Date.now() - debut > 20000) {
+                        terminer();
+                        reject(new Error("Réponse serveur JSON invalide."));
+                    }
+                }
+
+            }, 250);
+        });
+    }
+
+    function afficherResultatsTC(tcs) {
+        const zone = $("TC_RESULTS");
+
+        zone.innerHTML = "";
+
+        if (!Array.isArray(tcs) || !tcs.length) {
+            zone.innerHTML = '<div class="empty">Aucun transformateur trouvé.</div>';
+            zone.classList.add("show");
+            return;
+        }
+
+        tcs.forEach(tc => {
+            const bouton = document.createElement("button");
+
+            const numero = tc.numeroTC || "";
+            const type = tc.typeEquipement || tc.appareilUtilise || "";
+            const fabricant = tc.fabricant || "";
+            const rapport = tc.rapportTransformation || "";
+            const classe = tc.classePrecision || "";
+
+            bouton.type = "button";
+            bouton.className = "tc-result";
+
+            bouton.innerHTML =
+                "<div>" +
+                    "<strong>" + esc(numero) + "</strong>" +
+                    "<small>" +
+                        esc(type) +
+                        (fabricant ? " — " + esc(fabricant) : "") +
+                        (rapport ? " — RT : " + esc(rapport) : "") +
+                        (classe ? " — Classe : " + esc(classe) : "") +
+                    "</small>" +
+                "</div>" +
+                "<span>Choisir</span>";
+
+            bouton.onclick = () => appliquerTC(tc);
+
+            zone.appendChild(bouton);
+        });
+
+        zone.classList.add("show");
+    }
+
+    function appliquerTC(tc) {
+        set("NUMERO_TC", tc.numeroTC || "");
+        set("APPAREIL", tc.appareilUtilise || tc.typeEquipement || "");
+        set("RECHERCHE_TC", tc.numeroTC || "");
+
+        $("TC_RESULTS").classList.remove("show");
+        $("TC_RESULTS").innerHTML = "";
+
+        message("Transformateur sélectionné : " + (tc.numeroTC || ""), "success");
+    }
+
+    function rechercherTC() {
+        const recherche = $("RECHERCHE_TC").value.trim();
+
+        if (!recherche) {
+            message("Saisissez un numéro TC, un type, un fabricant ou un RT.", "error");
+            $("RECHERCHE_TC").focus();
+            return;
+        }
+
+        $("TC_RESULTS").innerHTML = "";
+        $("TC_RESULTS").classList.remove("show");
+
+        busy(true);
+
+        call("SEARCH_TC_BULLETIN", {
+            recherche: recherche
+        })
+        .then(reponse => {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Recherche TC impossible.");
+            }
+
+            const tcs = reponse.tcs || [];
+
+            afficherResultatsTC(tcs);
+
+            if (!tcs.length) {
+                message("Aucun résultat trouvé pour : " + recherche, "error");
+            }
+        })
+        .catch(erreur => {
+            message(erreur.message || "Erreur pendant la recherche TC.", "error");
+        })
+        .finally(() => {
+            busy(false);
+        });
+    }
+
+    function afficherEssais() {
+        const corps = $("TESTS");
+
+        if (!essais.length) {
+            corps.innerHTML =
+                '<tr class="empty"><td colspan="12">' +
+                'Aucun essai saisi. Cliquez sur « Ajouter un essai ».' +
+                "</td></tr>";
+            return;
+        }
+
+        corps.innerHTML = essais.map((essai, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${esc(essai.pMasse)}</td>
+                <td>${esc(essai.s1Masse)}</td>
+                <td>${esc(essai.s2Masse)}</td>
+                <td>${esc(essai.pS1)}</td>
+                <td>${esc(essai.pS2)}</td>
+                <td>${esc(essai.uEssai)}</td>
+                <td>${esc(essai.concordance)}</td>
+                <td>${esc(essai.concordance2)}</td>
+                <td>${esc(essai.rapport)}</td>
+                <td>${esc(essai.rapport2)}</td>
+                <td>
+                    <button class="btn btn-primary mini" data-edit="${index}" type="button">Modifier</button>
+                    <button class="btn btn-danger mini" data-delete="${index}" type="button">×</button>
+                </td>
+            </tr>
+        `).join("");
+
+        corps.querySelectorAll("[data-edit]").forEach(btn => {
+            btn.onclick = () => ouvrirEssai(Number(btn.dataset.edit));
+        });
+
+        corps.querySelectorAll("[data-delete]").forEach(btn => {
+            btn.onclick = () => {
+                if (confirm("Supprimer cet essai ?")) {
+                    essais.splice(Number(btn.dataset.delete), 1);
+                    afficherEssais();
+                }
+            };
+        });
+    }
+
+    function ouvrirEssai(index) {
+        indexEssai = typeof index === "number" ? index : -1;
+
+        const essai = indexEssai >= 0 ? essais[indexEssai] : {};
+
+        set("EC_P_MASSE", essai.pMasse || "");
+        set("EC_S1_MASSE", essai.s1Masse || "");
+        set("EC_S2_MASSE", essai.s2Masse || "");
+        set("EC_P_S1", essai.pS1 || "");
+        set("EC_P_S2", essai.pS2 || "");
+        set("EC_U_ESSAI", essai.uEssai || "");
+        set("EC_CONCORDANCE", essai.concordance || "Bonne");
+        set("EC_CONCORDANCE_2", essai.concordance2 || "Bonne");
+        set("EC_RAPPORT", essai.rapport || "Bon");
+        set("EC_RAPPORT_2", essai.rapport2 || "Bon");
+
+        $("TITLE_ESSAI").textContent =
+            indexEssai >= 0 ? "Modifier l'essai de contrôle" : "Ajouter un essai";
+
+        $("MODAL_ESSAI").classList.add("open");
+    }
+
+    function enregistrerEssai() {
+        const essai = {
+            pMasse: $("EC_P_MASSE").value.trim(),
+            s1Masse: $("EC_S1_MASSE").value.trim(),
+            s2Masse: $("EC_S2_MASSE").value.trim(),
+            pS1: $("EC_P_S1").value.trim(),
+            pS2: $("EC_P_S2").value.trim(),
+            uEssai: $("EC_U_ESSAI").value.trim(),
+            concordance: $("EC_CONCORDANCE").value,
+            concordance2: $("EC_CONCORDANCE_2").value,
+            rapport: $("EC_RAPPORT").value,
+            rapport2: $("EC_RAPPORT_2").value
+        };
+
+        if (indexEssai >= 0) {
+            essais[indexEssai] = essai;
+        } else {
+            essais.push(essai);
+        }
+
+        $("MODAL_ESSAI").classList.remove("open");
+        afficherEssais();
+    }
+
+    function afficherListe(lignes) {
+        const corps = $("TB_LISTE");
+
+        $("COUNT").textContent =
+            lignes.length + " élément" + (lignes.length > 1 ? "s" : "");
+
+        if (!lignes.length) {
+            corps.innerHTML =
+                '<tr class="empty"><td colspan="9">Aucune facture ou bulletin trouvé.</td></tr>';
+            return;
+        }
+
+        corps.innerHTML = lignes.map(ligne => {
+            const idFacture =
+                ligne.idFacture || ligne.IDFacturesEssai || ligne.IDFacture || 0;
+
+            const idBulletin =
+                ligne.idBulletin || ligne.IDBulletinEssai || ligne.IDBulletin || 0;
+
+            return `
+                <tr data-facture="${esc(idFacture)}" data-bulletin="${esc(idBulletin)}">
+                    <td>${esc(ligne.numeroBulletin || idBulletin || "-")}</td>
+                    <td>${esc(ligne.numeroTC || ligne.NTCTP || "-")}</td>
+                    <td>${esc(ligne.client || ligne.NomClient || "-")}</td>
+                    <td>${esc(ligne.numeroFacture || ligne.Numerofacture || "-")}</td>
+                    <td>${esc(ligne.appareilUtilise || ligne.AppareilUtilises || "-")}</td>
+                    <td>${esc(ligne.dateEssai || ligne.Date || "-")}</td>
+                    <td>${esc(ligne.numeroEssai || "-")}</td>
+                    <td>
+                        <span class="status ${idBulletin ? "done" : "todo"}">
+                            ${idBulletin ? "Bulletin créé" : "À saisir"}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary mini" data-modifier type="button">Modifier</button>
+                        ${idBulletin ? '<button class="btn btn-print mini" data-imprimer type="button">Imprimer</button>' : ""}
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        corps.querySelectorAll("tr[data-facture]").forEach(ligne => {
+            const idFacture = Number(ligne.dataset.facture || 0);
+            const idBulletin = Number(ligne.dataset.bulletin || 0);
+
+            ligne.ondblclick = () => ouvrirBulletin(idFacture, idBulletin);
+
+            ligne.querySelector("[data-modifier]").onclick = event => {
+                event.stopPropagation();
+                ouvrirBulletin(idFacture, idBulletin);
+            };
+
+            const boutonImprimer = ligne.querySelector("[data-imprimer]");
+
+            if (boutonImprimer) {
+                boutonImprimer.onclick = event => {
+                    event.stopPropagation();
+                    imprimerBulletin(ligne.dataset.bulletin);
+                };
+            }
+        });
+    }
+
+    function chargerListe() {
+        busy(true);
+
+        call("LOAD_BULLETINS_INITIAL", {
+            dateDebut: $("DATE_DEBUT").value,
+            dateFin: $("DATE_FIN").value,
+            recherche: $("RECHERCHE").value.trim()
+        })
+        .then(reponse => {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Chargement impossible.");
+            }
+
+            afficherListe(reponse.factures || reponse.bulletins || []);
+        })
+        .catch(erreur => {
+            message(erreur.message, "error");
+        })
+        .finally(() => {
+            busy(false);
+        });
+    }
+
+    function ouvrirBulletin(idFacture, idBulletin) {
+        busy(true);
+
+        call("LOAD_BULLETIN_FORM", {
+            idFacture: idFacture,
+            idBulletin: idBulletin || 0
+        })
+        .then(reponse => {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Fiche impossible à charger.");
+            }
+
+            const bulletin = reponse.bulletin || {};
+            const facture = reponse.facture || {};
+
+            selection = {
+                idFacture: idFacture,
+                idBulletin: bulletin.idBulletin || idBulletin || 0
+            };
+
+            set("ID_FACTURE", selection.idFacture);
+            set("ID_BULLETIN", selection.idBulletin);
+            set("NUMERO_BULLETIN", bulletin.numeroBulletin || selection.idBulletin || "");
+            set("NUMERO_FACTURE", facture.numeroFacture || bulletin.numeroFacture || "");
+            set("CLIENT", facture.client || bulletin.client || "");
+            set("RECHERCHE_TC", bulletin.numeroTC || "");
+            set("NUMERO_TC", bulletin.numeroTC || "");
+            set("APPAREIL", bulletin.appareilUtilise || "");
+            set("DATE_ESSAI", bulletin.dateEssai || iso(new Date()));
+            set("NUMERO_ESSAI", bulletin.numeroEssai || "");
+            set("PRIMAIRE", bulletin.primaire || "");
+            set("SECONDAIRE1", bulletin.secondaire1 || "");
+            set("SECONDAIRE2", bulletin.secondaire2 || "");
+            set("CLASSE1", bulletin.classe1 || "");
+            set("CLASSE2", bulletin.classe2 || "");
+            set("PVA1", bulletin.pva1 || "");
+            set("PVA2", bulletin.pva2 || "");
+            set("TENSION_ISOLEMENT", bulletin.tensionIsolement || "");
+            set("CLASSE_SURTENSITE", bulletin.classeSurtensite || "");
+            set("OBSERVATIONS", bulletin.observations || "RAS");
+
+            essais = Array.isArray(reponse.essais) ? reponse.essais : [];
+            afficherEssais();
+
+            $("BTN_SUPPRIMER").style.display =
+                selection.idBulletin ? "inline-block" : "none";
+
+            $("TITLE_MODAL").textContent =
+                selection.idBulletin ?
+                "Modifier le bulletin d'essai" :
+                "Nouveau bulletin d'essai";
+
+            $("MODAL").classList.add("open");
+        })
+        .catch(erreur => {
+            message(erreur.message, "error");
+        })
+        .finally(() => {
+            busy(false);
+        });
+    }
+
+    function nouveauBulletin() {
+        selection = { idFacture: 0, idBulletin: 0 };
+
+        [
+            "ID_FACTURE","ID_BULLETIN","NUMERO_BULLETIN","NUMERO_FACTURE",
+            "CLIENT","RECHERCHE_TC","NUMERO_TC","APPAREIL","NUMERO_ESSAI",
+            "PRIMAIRE","SECONDAIRE1","SECONDAIRE2","CLASSE1","CLASSE2",
+            "PVA1","PVA2","TENSION_ISOLEMENT","CLASSE_SURTENSITE"
+        ].forEach(id => set(id, ""));
+
+        set("DATE_ESSAI", iso(new Date()));
+        set("OBSERVATIONS", "RAS");
+
+        $("TC_RESULTS").innerHTML = "";
+        $("TC_RESULTS").classList.remove("show");
+
+        essais = [];
+        afficherEssais();
+
+        $("BTN_SUPPRIMER").style.display = "none";
+        $("TITLE_MODAL").textContent = "Nouveau bulletin d'essai";
+
+        $("MODAL").classList.add("open");
+    }
+
+    function enregistrerBulletin() {
+        const idFacture = Number($("ID_FACTURE").value || 0);
+
+        if (!idFacture) {
+            message("Sélectionnez une facture dans la liste avant l'enregistrement.", "error");
+            return;
+        }
+
+        if (!$("NUMERO_TC").value.trim()) {
+            message("Le N° TC / transformateur est obligatoire.", "error");
+            $("NUMERO_TC").focus();
+            return;
+        }
+
+        busy(true);
+
+        call("SAVE_BULLETIN_COMPLET", {
+            idFacture: idFacture,
+            idBulletin: Number($("ID_BULLETIN").value || 0),
+            dateEssai: $("DATE_ESSAI").value,
+            numeroTC: $("NUMERO_TC").value.trim(),
+            appareilUtilise: $("APPAREIL").value.trim(),
+            numeroEssai: $("NUMERO_ESSAI").value.trim(),
+            primaire: $("PRIMAIRE").value.trim(),
+            secondaire1: $("SECONDAIRE1").value.trim(),
+            secondaire2: $("SECONDAIRE2").value.trim(),
+            classe1: $("CLASSE1").value.trim(),
+            classe2: $("CLASSE2").value.trim(),
+            pva1: $("PVA1").value.trim(),
+            pva2: $("PVA2").value.trim(),
+            tensionIsolement: $("TENSION_ISOLEMENT").value.trim(),
+            classeSurtensite: $("CLASSE_SURTENSITE").value.trim(),
+            observations: $("OBSERVATIONS").value.trim(),
+            essais: essais
+        })
+        .then(reponse => {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Enregistrement impossible.");
+            }
+
+            $("MODAL").classList.remove("open");
+            message(reponse.message || "Bulletin enregistré avec succès.", "success");
+            chargerListe();
+        })
+        .catch(erreur => {
+            message(erreur.message, "error");
+        })
+        .finally(() => {
+            busy(false);
+        });
+    }
+
+    function supprimerBulletin() {
+        if (!selection || !selection.idBulletin) return;
+
+        if (!confirm("Supprimer ce bulletin et ses essais ?")) return;
+
+        busy(true);
+
+        call("DELETE_BULLETIN_COMPLET", {
+            idBulletin: selection.idBulletin
+        })
+        .then(reponse => {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Suppression impossible.");
+            }
+
+            $("MODAL").classList.remove("open");
+            message(reponse.message || "Bulletin supprimé.", "success");
+            chargerListe();
+        })
+        .catch(erreur => {
+            message(erreur.message, "error");
+        })
+        .finally(() => {
+            busy(false);
+        });
+    }
+
+    // Comme dans la facturation, le champ natif reçoit l'identifiant
+    // avant le clic sur le bouton serveur d'impression (hors AJAX).
+    function imprimerBulletin(idBulletin) {
+        if (!/^0*[1-9][0-9]*$/.test(idBulletin)) {
+            message("Bulletin d'essai invalide.", "error");
+            return;
+        }
+
+        const boutonAction = find("A4") || find("BTN_ACTION");
+        if (!boutonAction) {
+            message("Le bouton WEBDEV BTN_ACTION est introuvable.", "error");
+            return;
+        }
+
+        const docWebDev = boutonAction.ownerDocument;
+        const champBulletin =
+            docWebDev.getElementById("SAI_IDBULLETIN") ||
+            docWebDev.getElementsByName("SAI_IDBULLETIN")[0] ||
+            docWebDev.getElementById("A6") ||
+            docWebDev.getElementsByName("A6")[0];
+
+        const boutonImpression =
+            docWebDev.getElementById("BTN_IMPRIMER_PDF") ||
+            docWebDev.getElementsByName("BTN_IMPRIMER_PDF")[0] ||
+            docWebDev.getElementById("A7") ||
+            docWebDev.getElementsByName("A7")[0];
+
+        if (!champBulletin || !champBulletin.matches("input, textarea")) {
+            message("Champ WEBDEV SAI_IDBULLETIN (A6) introuvable.", "error");
+            return;
+        }
+
+        if (!boutonImpression || boutonImpression.disabled) {
+            message("Bouton WEBDEV BTN_IMPRIMER_PDF (A7) introuvable ou désactivé.", "error");
+            return;
+        }
+
+        champBulletin.value = idBulletin;
+        boutonImpression.click();
+    }
+
+    function retourAccueil() {
+        const a3 = find("A3") || find("SAI_JSON_ACTION");
+        const a4 = find("A4") || find("BTN_ACTION");
+
+        if (!a3 || !a4) {
+            message("Contrôles WebDev introuvables.", "error");
+            return;
+        }
+
+        put(a3, JSON.stringify({
+            action: "RETURN_PROFILE",
+            payload: {}
+        }));
+
+        a4.click();
+    }
+
+    const aujourdHui = new Date();
+
+    set("DATE_DEBUT", iso(new Date(aujourdHui.getFullYear(), 0, 1)));
+    set("DATE_FIN", iso(aujourdHui));
+
+    $("BTN_RETOUR_ACCUEIL").onclick = retourAccueil;
+    $("BTN_RECHERCHER").onclick = chargerListe;
+    $("BTN_NOUVEAU").onclick = nouveauBulletin;
+
+    $("BTN_RECHERCHER_TC").onclick = rechercherTC;
+
+    $("RECHERCHE_TC").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            rechercherTC();
+        }
+    });
+
+    $("BTN_FERMER").onclick = () => $("MODAL").classList.remove("open");
+    $("BTN_ANNULER").onclick = () => $("MODAL").classList.remove("open");
+    $("BTN_ENREGISTRER").onclick = enregistrerBulletin;
+    $("BTN_SUPPRIMER").onclick = supprimerBulletin;
+
+    $("BTN_AJOUTER_ESSAI").onclick = () => ouvrirEssai(-1);
+    $("BTN_FERMER_ESSAI").onclick = () => $("MODAL_ESSAI").classList.remove("open");
+    $("BTN_ANNULER_ESSAI").onclick = () => $("MODAL_ESSAI").classList.remove("open");
+    $("BTN_ENREGISTRER_ESSAI").onclick = enregistrerEssai;
+
+    chargerListe();
+})();
+</script>
+
+</body>
+</html>

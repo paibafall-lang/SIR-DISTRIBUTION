@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestion des factures d'essai</title>
+
+
+
+    <style>
+
+        :root {
+
+            --bleu: #00853f;
+
+            --bleu-fonce: #005b2c;
+
+            --vert: #00853f;
+
+            --rouge: #b42318;
+
+            --orange: #b86507;
+
+            --jaune: #f6c600;
+
+            --fond: #f4f7f5;
+
+            --bordure: #dce7df;
+
+            --texte: #123326;
+
+            --muted: #66756d;
+
+        }
+
+
+
+        * {
+
+            box-sizing: border-box;
+
+        }
+
+
+
+        body {
+
+            margin: 0;
+
+            color: var(--texte);
+
+            font-family: "Segoe UI", Arial, sans-serif;
+
+            background: var(--fond);
+
+        }
+
+
+
+        .layout {
+
+            display: flex;
+
+            min-height: 100vh;
+
+        }
+
+
+
+        .sidebar {
+
+            position: sticky;
+
+            top: 0;
+
+            width: 285px;
+
+            height: 100vh;
+
+            flex: 0 0 285px;
+
+            padding: 30px 22px;
+
+            color: #fff;
+
+            background: linear-gradient(180deg, #006c34, #00853f 55%, #005b2c);
+
+        }
+
+
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 13px;
+
+            padding-bottom: 27px;
+
+            border-bottom: 1px solid rgba(255,255,255,.15);
+
+        }
+
+
+
+        .brand-mark {
+
+            display: grid;
+
+            width: 60px;
+
+            height: 60px;
+
+            place-items: center;
+
+            flex: none;
+
+            border-radius: 19px;
+
+            color: var(--bleu-fonce);
+
+            background: var(--jaune);
+
+            font-size: 25px;
+
+            font-weight: 800;
+
+        }
+
+
+
+        .brand strong { display: block; font-size: 21px; }
+
+        .brand span { display: block; margin-top: 4px; color: rgba(255,255,255,.82); font-size: 12px; line-height: 1.4; }
+
+        .sidebar-title { margin: 35px 10px 12px; color: rgba(255,255,255,.72); font-size: 12px; font-weight: 800; letter-spacing: .6px; }
+
+        .sidebar-item { display: flex; align-items: center; gap: 11px; padding: 15px; border-radius: 15px; color: #fff; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 700; }
+
+        .sidebar-item i { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; color: var(--bleu-fonce); background: var(--jaune); font-style: normal; }
+
+        .sidebar-home { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin-top:18px; padding:13px; border:1px solid rgba(255,255,255,.30); border-radius:13px; color:#fff; background:transparent; font:700 12px Verdana,Arial,sans-serif; cursor:pointer; }
+
+        .sidebar-home:hover { background:rgba(255,255,255,.13); }
+
+
+
+        .content {
+
+            min-width: 0;
+
+            flex: 1;
+
+        }
+
+
+
+        .topbar {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 14px;
+
+            min-height: 96px;
+
+            padding: 17px 34px;
+
+            border-bottom: 1px solid var(--bordure);
+
+            background: #fff;
+
+        }
+
+
+
+        .topbar h1 { margin: 0; color: var(--bleu-fonce); font-size: 23px; }
+
+        .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+        .status { padding: 10px 13px; border-radius: 999px; color: #09652f; background: #e8f7ec; font-size: 12px; font-weight: 800; }
+
+
+
+        .page {
+
+            max-width: 1520px;
+
+            margin: 0 auto;
+
+            padding: 30px 34px 48px;
+
+        }
+
+
+
+        .entete {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            position: relative;
+
+            overflow: hidden;
+
+            margin-bottom: 22px;
+
+            padding: 27px 30px;
+
+            border: 1px solid var(--bordure);
+
+            border-radius: 22px;
+
+            color: var(--texte);
+
+            background: #fff;
+
+            box-shadow: 0 11px 28px rgba(0,91,44,.06);
+
+        }
+
+
+
+        .entete:after { content: ""; position: absolute; width: 210px; height: 210px; right: -55px; top: -100px; border-radius: 50%; background: rgba(246,198,0,.24); }
+
+        .entete > * { position: relative; z-index: 1; }
+
+
+
+        .entete h1 {
+
+            margin: 0;
+
+            color: var(--bleu-fonce);
+
+            font-size: 25px;
+
+        }
+
+
+
+        .entete p {
+
+            margin: 5px 0 0;
+
+            font-size: 12px;
+
+            color: var(--muted);
+
+            opacity: 1;
+
+        }
+
+
+
+        .carte {
+
+            margin-bottom: 16px;
+
+            padding: 18px;
+
+            border: 1px solid var(--bordure);
+
+            border-radius: 18px;
+
+            background: #fff;
+
+            box-shadow: 0 8px 23px rgba(0,91,44,.05);
+
+        }
+
+
+
+        .titre {
+
+            margin: 0 0 15px;
+
+            padding-bottom: 10px;
+
+            border-bottom: 2px solid #e7f1e9;
+
+            color: var(--bleu-fonce);
+
+            font-size: 16px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        .filtres {
+
+            display: grid;
+
+            grid-template-columns: 180px 180px 1fr 1fr auto;
+
+            gap: 13px;
+
+            align-items: end;
+
+        }
+
+
+
+        .formulaire {
+
+            display: grid;
+
+            grid-template-columns: repeat(2, 360px);
+
+            justify-content: center;
+
+            gap: 11px 16px;
+
+        }
+
+
+
+        .champ {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 4px;
+
+        }
+
+
+
+        .large {
+
+            grid-column: 1 / -1;
+
+        }
+
+
+
+        label {
+
+            color: #355548;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        input,
+
+        select,
+
+        textarea {
+
+            width: 100%;
+
+            min-height: 34px;
+
+            padding: 7px 9px;
+
+            border: 1px solid #cbdcd1;
+
+            border-radius: 9px;
+
+            outline: none;
+
+            font: inherit;
+
+            font-size: 13px;
+
+            background: #fff;
+
+        }
+
+
+
+        textarea {
+
+            min-height: 62px;
+
+            resize: vertical;
+
+        }
+
+
+
+        #SAI_ADRESSE {
+
+            min-height: 68px;
+
+            max-height: 68px;
+
+        }
+
+
+
+        #SAI_PRESTATION {
+
+            min-height: 76px;
+
+            max-height: 76px;
+
+        }
+
+
+
+        input:focus,
+
+        select:focus,
+
+        textarea:focus {
+
+            border-color: var(--vert);
+
+            box-shadow: 0 0 0 3px rgba(0,133,63,.12);
+
+        }
+
+
+
+        input[readonly] {
+
+            color: #64748b;
+
+            background: #f1f5f9;
+
+        }
+
+
+
+        /* Le numéro de facture est toujours saisissable. */
+
+        #SAI_NUMERO_FACTURE {
+
+            color: #1f2937 !important;
+
+            background: #fff !important;
+
+            cursor: text !important;
+
+        }
+
+
+
+        .client-recherche {
+
+            display: flex;
+
+            gap: 7px;
+
+        }
+
+
+
+        .client-recherche input { flex: 1; }
+
+
+
+        .liste-clients {
+
+            display: none;
+
+            width: 100%;
+
+            max-height: 220px;
+
+            overflow-y: auto;
+
+            margin-top: 8px;
+
+            border: 1px solid #dbe9df;
+
+            border-radius: 9px;
+
+            background: #fff;
+
+        }
+
+
+
+        .liste-clients.ouvert { display: block; }
+
+
+
+        .client-resultat {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            width: 100%;
+
+            padding: 11px;
+
+            border: 0;
+
+            border-bottom: 1px solid #e8efea;
+
+            color: #163526;
+
+            background: #fff;
+
+            text-align: left;
+
+            cursor: pointer;
+
+        }
+
+
+
+        .client-resultat:last-child { border-bottom: 0; }
+
+        .client-resultat:hover { background: #edf9f0; }
+
+        .client-resultat strong,.client-resultat small { display: block; }
+
+        .client-resultat small { margin-top: 3px; color: #65756c; font-size: 11px; }
+
+        .client-resultat span {
+            color: #00853f;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+
+
+        .barre {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 12px;
+
+            margin: 18px 0 12px;
+
+        }
+
+
+
+        .barre h3 {
+
+            margin: 0;
+
+            color: var(--bleu-fonce);
+
+            font-size: 15px;
+
+        }
+
+
+
+        .zone-table {
+
+            overflow-x: auto;
+
+            border: 1px solid var(--bordure);
+
+            border-radius: 12px;
+
+        }
+
+
+
+        table {
+
+            width: 100%;
+
+            min-width: 950px;
+
+            border-collapse: collapse;
+
+        }
+
+
+
+        th {
+
+            padding: 10px;
+
+            color: #fff;
+
+            text-align: left;
+
+            font-size: 12px;
+
+            background: linear-gradient(120deg, var(--bleu-fonce), var(--bleu));
+
+        }
+
+
+
+        td {
+
+            padding: 9px 10px;
+
+            border-top: 1px solid #e4ebf1;
+
+            font-size: 12px;
+
+        }
+
+
+
+        tbody tr:nth-child(even) {
+
+            background: #f8fafc;
+
+        }
+
+
+
+        .centre {
+
+            text-align: center;
+
+        }
+
+
+
+        .droite {
+
+            text-align: right;
+
+        }
+
+
+
+        .vide {
+
+            padding: 25px !important;
+
+            color: #64748b;
+
+            text-align: center;
+
+            font-style: italic;
+
+        }
+
+
+
+        .btn {
+
+            min-height: 35px;
+
+            padding: 7px 12px;
+
+            border: 0;
+
+            border-radius: 9px;
+
+            cursor: pointer;
+
+            font: inherit;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        .btn:hover {
+
+            opacity: .9;
+
+        }
+
+
+
+        .btn-primaire {
+
+            color: #fff;
+
+            background: var(--bleu);
+
+        }
+
+
+
+        .btn-succes {
+
+            color: #fff;
+
+            background: var(--vert);
+
+        }
+
+
+
+        .btn-danger {
+
+            color: #fff;
+
+            background: var(--rouge);
+
+        }
+
+
+
+        .btn-orange {
+
+            color: #fff;
+
+            background: var(--orange);
+
+        }
+
+
+
+        .btn-secondaire {
+
+            color: #334155;
+
+            border: 1px solid #cbdcd1;
+
+            background: #fff;
+
+        }
+
+
+
+        .btn-mini {
+
+            min-height: 28px;
+
+            padding: 5px 8px;
+
+            font-size: 11px;
+
+        }
+
+
+
+        .message {
+
+            display: none;
+
+            margin-bottom: 14px;
+
+            padding: 10px 12px;
+
+            border-radius: 5px;
+
+            font-size: 13px;
+
+        }
+
+
+
+        .message.info {
+
+            display: block;
+
+            color: #075985;
+
+            border: 1px solid #bae6fd;
+
+            background: #f0f9ff;
+
+        }
+
+
+
+        .message.erreur {
+
+            display: block;
+
+            color: #991b1b;
+
+            border: 1px solid #fecaca;
+
+            background: #fef2f2;
+
+        }
+
+
+
+        .modal {
+
+            position: fixed;
+
+            z-index: 1000;
+
+            display: none;
+
+            overflow-y: auto;
+
+            padding: 20px;
+
+            inset: 0;
+
+            background: rgba(0,45,21,.52);
+
+        }
+
+
+
+        .modal.ouvert {
+
+            display: block;
+
+        }
+
+
+
+        .modal-contenu {
+
+            max-width: 900px;
+
+            margin: 15px auto;
+
+            padding: 18px 24px;
+
+            border-radius: 18px;
+
+            background: #fff;
+
+            box-shadow: 0 10px 35px rgba(0,0,0,.24);
+
+        }
+
+
+
+        /* Popup LigneFacture : dimensions indépendantes du popup facture */
+
+        .modal-petit {
+
+            max-width: 600px;
+
+            padding: 16px 20px;
+
+        }
+
+
+
+        .modal-petit .formulaire {
+
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            justify-content: stretch;
+
+            gap: 10px 14px;
+
+        }
+
+
+
+        .modal-petit .champ {
+
+            min-width: 0;
+
+        }
+
+
+
+        .modal-petit .champ.large {
+
+            grid-column: 1 / -1;
+
+        }
+
+
+
+        .modal-petit input,
+
+        .modal-petit select {
+
+            min-width: 0;
+
+            width: 100%;
+
+            min-height: 33px;
+
+        }
+
+
+
+        .modal-entete {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 12px;
+
+            margin-bottom: 13px;
+
+            padding-bottom: 10px;
+
+            border-bottom: 2px solid #e7f1e9;
+
+        }
+
+
+
+        .modal-entete h2 {
+
+            margin: 0;
+
+            color: var(--bleu-fonce);
+
+            font-size: 17px;
+
+        }
+
+
+
+        .actions-popup {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: flex-end;
+
+            gap: 8px;
+
+            margin-top: 18px;
+
+            padding-top: 14px;
+
+            border-top: 1px solid #e2e8f0;
+
+        }
+
+
+
+        @media (max-width: 850px) {
+
+            .layout { display: block; }
+
+            .sidebar { position: relative; width: auto; height: auto; padding: 18px; }
+
+            .brand { padding-bottom: 15px; }
+
+            .sidebar-title, .sidebar-item { display: none; }
+
+            .topbar { min-height: auto; padding: 17px 19px; }
+
+            .topbar h1 { font-size: 18px; }
+
+            .page {
+
+                padding: 18px 14px 35px;
+
+            }
+
+
+
+            .entete,
+
+            .barre {
+
+                align-items: flex-start;
+
+                flex-direction: column;
+
+            }
+
+
+
+            .filtres,
+
+            .formulaire,
+
+            .modal-petit .formulaire {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+
+            .modal {
+
+                padding: 8px;
+
+            }
+
+
+
+            .modal-contenu {
+
+                margin: 0;
+
+                padding: 14px;
+
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" href="../module.css?v=1">
+</head>
+
+
+
+<body><div hidden><textarea id="A3"></textarea><button id="A4"></button><textarea id="A5"></textarea><textarea id="A6"></textarea><textarea id="A7"></textarea></div><script src="../bridge.js"></script><script src="../print.js"></script>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+
+                <div class="brand-mark">S</div>
+
+                <div><strong>SIR Distribution</strong><span>Suivi des interventions réseau</span></div>
+
+            </div>
+
+            <div class="sidebar-title">GESTION DES ESSAIS</div>
+
+            <div class="sidebar-item"><i>▣</i><span>Factures d'essai</span></div>
+
+            <button id="BTN_RETOUR_ACCUEIL" class="sidebar-home" type="button">⌂ Retour à l'accueil</button>
+
+        </aside>
+
+        <div class="content">
+
+            <header class="topbar">
+
+                <div><h1>SIR Distribution</h1><p>Gestion et suivi des factures d'essai</p></div>
+
+                <div class="status">● Session active</div>
+
+            </header>
+
+    <main class="page">
+
+        <section class="entete">
+
+            <div>
+
+                <h1>Gestion des factures d'essai</h1>
+
+                <p>Essai et vérification des transformateurs TI-TP</p>
+
+            </div>
+
+
+
+            <button id="BTN_NOUVELLE_FACTURE" class="btn btn-primaire" type="button">
+
+                + Nouvelle facture
+
+            </button>
+
+        </section>
+
+
+
+        <div id="DIV_MESSAGE" class="message"></div>
+
+
+
+        <section class="carte">
+
+            <h2 class="titre">Critères de recherche</h2>
+
+
+
+            <div class="filtres">
+
+                <div class="champ">
+
+                    <label for="SAI_DATE_DEBUT_RECHERCHE">Date de début</label>
+
+                    <input id="SAI_DATE_DEBUT_RECHERCHE" type="date">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_DATE_FIN_RECHERCHE">Date de fin</label>
+
+                    <input id="SAI_DATE_FIN_RECHERCHE" type="date">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_RECHERCHE_NUMERO_FACTURE">Numéro de facture</label>
+
+                    <input id="SAI_RECHERCHE_NUMERO_FACTURE" type="text">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_RECHERCHE_CLIENT">Client / Doit</label>
+
+                    <input id="SAI_RECHERCHE_CLIENT" type="text">
+
+                </div>
+
+
+
+                <button id="BTN_RECHERCHER_FACTURE" class="btn btn-primaire" type="button">
+
+                    Rechercher
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="carte">
+
+            <h2 class="titre">Liste des factures d'essai</h2>
+
+
+
+            <div class="zone-table">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Date</th>
+
+                            <th>N° facture</th>
+
+                            <th>Doit</th>
+
+                            <th>Objet</th>
+
+                            <th class="droite">Montant</th>
+
+                            <th class="centre">Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+
+                    <tbody id="TB_FACTURES_ESSAI">
+
+                        <tr>
+
+                            <td colspan="7" class="vide">
+
+                                Cliquez sur Rechercher pour afficher les factures.
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- POPUP FACTURE -->
+
+    <div id="MODAL_FACTURE" class="modal">
+
+        <div class="modal-contenu">
+
+            <div class="modal-entete">
+
+                <h2 id="LBL_TITRE_FACTURE">Nouvelle facture d'essai</h2>
+
+
+
+                <button id="BTN_FERMER_FACTURE_HAUT" class="btn btn-secondaire" type="button">
+
+                    Fermer
+
+                </button>
+
+            </div>
+
+
+
+            <div id="DIV_MESSAGE_FACTURE" class="message"></div>
+
+
+
+            <div class="formulaire">
+
+                <div class="champ">
+
+                    <label for="SAI_ID_FACTURE">Identifiant facture</label>
+
+                    <input id="SAI_ID_FACTURE" type="text" value="Nouvelle facture" readonly>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="COMBO_LIBELLE_FACTURE">Libellé facture *</label>
+
+                    <select id="COMBO_LIBELLE_FACTURE">
+
+                        <option value="FACTURE PROFORMA">FACTURE PROFORMA</option>
+
+                        <option value="FACTURE DEFINITIVE">FACTURE DEFINITIVE</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_DATE_FACTURE">Date *</label>
+
+                    <input id="SAI_DATE_FACTURE" type="date">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_NUMERO_FACTURE">Numéro facture *</label>
+
+                    <input id="SAI_NUMERO_FACTURE" type="text">
+
+                </div>
+
+
+
+                <div class="champ" style="position:relative">
+
+                    <label for="SAI_DOIT">Doit *</label>
+
+
+
+                    <div class="client-recherche">
+
+                        <input id="SAI_DOIT"
+
+                               type="text"
+
+                               autocomplete="off"
+
+                               placeholder="Saisir ou rechercher un client">
+
+
+
+                        <button id="BTN_RECHERCHER_CLIENT"
+
+                                class="btn btn-secondaire"
+
+                                type="button">
+
+                            Rechercher
+
+                        </button>
+
+                    </div>
+
+
+
+                    <div id="LISTE_CLIENTS" class="liste-clients"></div>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_REFERENCE">Référence</label>
+
+                    <input id="SAI_REFERENCE" type="text" value="DPC/DAC">
+
+                </div>
+
+
+
+                <div class="champ large">
+
+                    <label for="SAI_ADRESSE">Adresse</label>
+
+                    <textarea id="SAI_ADRESSE"></textarea>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_OBJET">Objet *</label>
+
+                    <input id="SAI_OBJET" type="text">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_DATE_VERSEMENT">Date de versement</label>
+
+                    <input id="SAI_DATE_VERSEMENT" type="date">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_QUITTANCE">Quittance</label>
+
+                    <input id="SAI_QUITTANCE" type="text">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_NB">NB</label>
+
+                    <input id="SAI_NB" type="text">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_NUMERO_FACTURE_DEFINITIVE">
+
+                        Numéro facture définitive
+
+                    </label>
+
+                    <input id="SAI_NUMERO_FACTURE_DEFINITIVE" type="text">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_DATE_FACTURE_DEFINITIVE">
+
+                        Date facture définitive
+
+                    </label>
+
+                    <input id="SAI_DATE_FACTURE_DEFINITIVE" type="date">
+
+                </div>
+
+
+
+                <div class="champ large">
+
+                    <label for="SAI_PRESTATION">Prestation *</label>
+
+                    <textarea id="SAI_PRESTATION"></textarea>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="barre">
+
+                <h3>Lignes de la facture</h3>
+
+
+
+                <button id="BTN_AJOUTER_LIGNE" class="btn btn-primaire" type="button">
+
+                    + Ajouter une ligne
+
+                </button>
+
+            </div>
+
+
+
+            <div class="zone-table">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>N°</th>
+
+                            <th>Désignation / Type d'essai</th>
+
+                            <th>Unité</th>
+
+                            <th>Quantité</th>
+
+                            <th>Prix unitaire</th>
+
+                            <th>Total</th>
+
+                            <th class="centre">Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+
+                    <tbody id="TB_LIGNES_FACTURE">
+
+                        <tr>
+
+                            <td colspan="7" class="vide">
+
+                                Aucune ligne de facture enregistrée.
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+
+            <div class="actions-popup">
+
+                <button id="BTN_ENREGISTRER_FACTURE" class="btn btn-succes" type="button">
+
+                    ✓ Enregistrer
+
+                </button>
+
+
+
+                <button id="BTN_IMPRIMER_FACTURE" class="btn btn-primaire" type="button">
+
+                    🖨 Imprimer facture
+
+                </button>
+
+
+
+                <button id="BTN_BULLETIN_ESSAI" class="btn btn-orange" type="button">
+
+                    Bulletin d'essai
+
+                </button>
+
+
+
+                <button id="BTN_SUPPRIMER_FACTURE" class="btn btn-danger" type="button">
+
+                    Supprimer
+
+                </button>
+
+
+
+                <button id="BTN_FERMER_FACTURE_BAS" class="btn btn-secondaire" type="button">
+
+                    Fermer
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- POPUP LIGNE -->
+
+    <div id="MODAL_LIGNE_FACTURE" class="modal">
+
+        <div class="modal-contenu modal-petit">
+
+            <div class="modal-entete">
+
+                <h2>Ajouter une ligne de facture</h2>
+
+
+
+                <button id="BTN_FERMER_LIGNE_HAUT" class="btn btn-secondaire" type="button">
+
+                    Fermer
+
+                </button>
+
+            </div>
+
+
+
+            <div id="DIV_MESSAGE_LIGNE" class="message"></div>
+
+
+
+            <div class="formulaire">
+
+                <div class="champ large">
+
+                    <label for="COMBO_TYPE_ESSAI">Type d'essai *</label>
+
+                    <select id="COMBO_TYPE_ESSAI">
+
+                        <option value="">-- Sélectionnez un type d'essai --</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_QUANTITE_LIGNE">Quantité *</label>
+
+                    <input id="SAI_QUANTITE_LIGNE" type="number" min="1" value="1">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_PRIX_UNITAIRE_LIGNE">Prix unitaire *</label>
+
+                    <input id="SAI_PRIX_UNITAIRE_LIGNE" type="number" min="0" value="0">
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_UNITE_LIGNE">Unité</label>
+
+                    <input id="SAI_UNITE_LIGNE" type="text" readonly>
+
+                </div>
+
+
+
+                <div class="champ">
+
+                    <label for="SAI_TOTAL_LIGNE">Total</label>
+
+                    <input id="SAI_TOTAL_LIGNE" type="text" value="0 FCFA" readonly>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="actions-popup">
+
+                <button id="BTN_ENREGISTRER_LIGNE" class="btn btn-succes" type="button">
+
+                    ✓ Enregistrer la ligne
+
+                </button>
+
+
+
+                <button id="BTN_FERMER_LIGNE_BAS" class="btn btn-secondaire" type="button">
+
+                    Fermer
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+   <script>
+
+    // ============================================================
+
+    // A3 = SAI_JSON_ACTION
+
+    // A4 = BTN_ACTION
+
+    // A5 = SAI_JSON_DATA
+
+    // ============================================================
+
+
+
+    let actionEnCours = "";
+
+
+
+    // Recherche les contrôles WebDev dans la page ou dans ses cadres.
+    function trouverChampWEBDEV(alias) {
+
+        const visites = [];
+
+        function chercher(fenetre) {
+            if (!fenetre || visites.includes(fenetre)) return null;
+            visites.push(fenetre);
+
+            try {
+                const doc = fenetre.document;
+                const champ =
+                    doc.getElementById(alias) ||
+                    doc.getElementsByName(alias)[0] ||
+                    doc.querySelector("[data-alias='" + alias + "']") ||
+                    doc.querySelector("[data-name='" + alias + "']");
+
+                if (champ) return champ;
+
+                for (let i = 0; i < fenetre.frames.length; i++) {
+                    const resultat = chercher(fenetre.frames[i]);
+                    if (resultat) return resultat;
+                }
+            } catch (e) {
+            }
+
+            return null;
+        }
+
+        return chercher(window) || chercher(window.parent) || chercher(window.top);
+    }
+
+
+    // Force la prise en compte de la valeur par WebDev avant le clic AJAX.
+    function ecrireChampWEBDEV(champ, valeur) {
+
+        if (!champ) return;
+
+        champ.value = valeur;
+
+        try {
+            champ.dispatchEvent(new Event("input", { bubbles: true }));
+            champ.dispatchEvent(new Event("change", { bubbles: true }));
+            champ.dispatchEvent(new Event("blur", { bubbles: true }));
+        } catch (e) {
+        }
+    }
+
+
+    // Protocole Facturation : A3 = action texte, A5 = payload / réponse JSON.
+    function sendAction(action, payload) {
+
+        const champAction =
+            trouverChampWEBDEV("A3") || trouverChampWEBDEV("SAI_JSON_ACTION");
+
+        const boutonAction =
+            trouverChampWEBDEV("A4") || trouverChampWEBDEV("BTN_ACTION");
+
+        const champDonnees =
+            trouverChampWEBDEV("A5") || trouverChampWEBDEV("SAI_JSON_DATA");
+
+        if (!champAction || !boutonAction || !champDonnees) {
+            afficherMessage("Bridge WebDev introuvable : vérifiez A3, A4 et A5.", "erreur");
+            return;
+        }
+
+        actionEnCours = action;
+
+        // Supprime la réponse précédente avant d'envoyer une nouvelle action.
+        ecrireChampWEBDEV(champDonnees, "");
+        ecrireChampWEBDEV(champAction, action);
+        ecrireChampWEBDEV(champDonnees, JSON.stringify(payload || {}));
+
+        setTimeout(function() {
+            boutonAction.click();
+            attendreReponseWEBDEV(0);
+        }, 300);
+    }
+
+
+
+    document.getElementById("BTN_RETOUR_ACCUEIL").addEventListener("click", function() {
+
+        sendAction("RETURN_PROFILE", {});
+
+    });
+
+
+
+    function attendreReponseWEBDEV(nombreEssais) {
+
+        const champDonnees =
+            trouverChampWEBDEV("A5") || trouverChampWEBDEV("SAI_JSON_DATA");
+
+        if (champDonnees) {
+            const jsonRetour = String(champDonnees.value || "").trim();
+
+            if (jsonRetour !== "") {
+                try {
+                    const reponse = JSON.parse(jsonRetour);
+
+                    if (typeof reponse.success === "boolean") {
+                        ecrireChampWEBDEV(champDonnees, "");
+                        traiterReponseWEBDEV(reponse);
+                        return;
+                    }
+                } catch (erreur) {
+                    // A5 contient encore le payload ou une réponse incomplète.
+                }
+            }
+        }
+
+        if (nombreEssais < 80) {
+            setTimeout(function() {
+                attendreReponseWEBDEV(nombreEssais + 1);
+            }, 250);
+        } else {
+            afficherMessage(
+                "Le serveur ne répond pas. Vérifiez le code BTN_ACTION.",
+                "erreur"
+            );
+        }
+    }
+
+
+
+    function traiterReponseWEBDEV(reponse) {
+
+        // Accepte {success,data:{...}} et {success,...}.
+        const data = reponse.data || reponse || {};
+
+
+
+        if (reponse.message) {
+
+            afficherMessage(
+
+                reponse.message,
+
+                reponse.success ? "succes" : "erreur"
+
+            );
+
+        }
+
+
+
+        if (!reponse.success) {
+
+            messageFacture(reponse.message || "Une erreur est survenue.", "erreur");
+
+            return;
+
+        }
+
+
+
+        // Liste des factures
+
+        if (data.factures) {
+
+            afficherListeFactures(data.factures);
+
+        }
+
+
+
+        // Facture après enregistrement ou modification
+
+        if (data.facture) {
+
+            chargerFacture(data.facture);
+
+        }
+
+
+
+        // Lignes de la facture
+
+        if (data.lignes) {
+
+            afficherLignes(data.lignes);
+
+        }
+
+
+
+        // Types d'essai pour le popup de ligne
+
+        if (data.typesEssais) {
+
+            chargerTypesEssais(data.typesEssais);
+
+        }
+
+
+
+        // Destinataires retournés par SEARCH_CLIENT_FACTURE_ESSAI
+        if (reponse.action === "SEARCH_CLIENT_FACTURE_ESSAI") {
+
+            afficherListeClients(reponse);
+            return;
+
+        }
+
+        if (data.clients) {
+
+            afficherListeClients(data.clients);
+
+        }
+
+
+
+        // Après enregistrement, la liste principale est rechargée.
+
+        if (actionEnCours === "SAVE_FACTURE_ESSAI") {
+
+            document.getElementById("MODAL_FACTURE").classList.remove("ouvert");
+
+            rechercherFactures();
+
+        }
+
+    }
+
+
+
+    function valeur(id) {
+
+        const champ = document.getElementById(id);
+
+        return champ ? champ.value.trim() : "";
+
+    }
+
+
+
+    function dateISO(date) {
+
+        const annee = date.getFullYear();
+
+        const mois = String(date.getMonth() + 1).padStart(2, "0");
+
+        const jour = String(date.getDate()).padStart(2, "0");
+
+
+
+        return annee + "-" + mois + "-" + jour;
+
+    }
+
+
+
+    function montant(valeurMontant) {
+
+        return new Intl.NumberFormat("fr-FR", {
+
+            maximumFractionDigits: 0
+
+        }).format(Number(valeurMontant || 0)) + " FCFA";
+
+    }
+
+
+
+    function afficherMessage(texte, type) {
+
+        const zone = document.getElementById("DIV_MESSAGE");
+
+        zone.className = "message " + type;
+
+        zone.textContent = texte;
+
+    }
+
+
+
+    function messageFacture(texte, type) {
+
+        const zone = document.getElementById("DIV_MESSAGE_FACTURE");
+
+        zone.className = "message " + type;
+
+        zone.textContent = texte;
+
+    }
+
+
+
+    // Appel indépendant utilisé seulement par la recherche de destinataires.
+    // Il permet d'afficher une erreur explicite si la réponse n'arrive pas.
+    function appelerRechercheDestinataire(action, payload) {
+
+        return new Promise(function(resolve, reject) {
+            const debut = Date.now();
+            let envoye = false;
+
+            function verifier() {
+                const a3 =
+                    trouverChampWEBDEV("A3") || trouverChampWEBDEV("SAI_JSON_ACTION");
+                const a4 =
+                    trouverChampWEBDEV("A4") || trouverChampWEBDEV("BTN_ACTION");
+                const a5 =
+                    trouverChampWEBDEV("A5") || trouverChampWEBDEV("SAI_JSON_DATA");
+
+                if (!a3 || !a4 || !a5) {
+                    if (Date.now() - debut > 20000) {
+                        reject(new Error("Contrôles WebDev A3, A4 ou A5 introuvables."));
+                        return;
+                    }
+                    setTimeout(verifier, 250);
+                    return;
+                }
+
+                if (!envoye) {
+                    envoye = true;
+                    ecrireChampWEBDEV(a5, "");
+                    ecrireChampWEBDEV(a3, action);
+                    ecrireChampWEBDEV(a5, JSON.stringify(payload || {}));
+
+                    setTimeout(function() {
+                        try {
+                            a4.click();
+                        } catch (e) {
+                            reject(new Error("Impossible d'exécuter BTN_ACTION."));
+                        }
+                    }, 300);
+
+                    setTimeout(verifier, 350);
+                    return;
+                }
+
+                const jsonRetour = String(a5.value || "").trim();
+
+                if (jsonRetour !== "") {
+                    try {
+                        const reponse = JSON.parse(jsonRetour);
+
+                        if (typeof reponse.success === "boolean") {
+                            ecrireChampWEBDEV(a5, "");
+                            resolve(reponse);
+                            return;
+                        }
+                    } catch (e) {
+                    }
+                }
+
+                if (Date.now() - debut > 20000) {
+                    reject(new Error("La réponse de recherche est absente ou n'est pas un JSON valide."));
+                    return;
+                }
+
+                setTimeout(verifier, 250);
+            }
+
+            verifier();
+        });
+    }
+
+
+    function rechercherClients() {
+
+        const recherche = valeur("SAI_DOIT");
+        const zone = document.getElementById("LISTE_CLIENTS");
+
+        if (recherche.length < 2) {
+            messageFacture("Saisissez au moins 2 caractères pour rechercher un destinataire.", "info");
+            document.getElementById("SAI_DOIT").focus();
+            return;
+        }
+
+        // Retour visuel immédiat, comme la recherche TC du Bulletin.
+        zone.innerHTML = "<div class='client-resultat'>Recherche des destinataires en cours...</div>";
+        zone.classList.add("ouvert");
+
+        appelerRechercheDestinataire("SEARCH_CLIENT_FACTURE_ESSAI", {
+            recherche: recherche
+        })
+        .then(function(reponse) {
+            if (reponse.success !== true) {
+                throw new Error(reponse.message || "Recherche de destinataire impossible.");
+            }
+
+            afficherListeClients(reponse);
+        })
+        .catch(function(erreur) {
+            zone.innerHTML =
+                "<div class='client-resultat'>" +
+                echapperHTML(erreur.message || "Erreur pendant la recherche.") +
+                "</div>";
+            zone.classList.add("ouvert");
+            messageFacture(erreur.message || "Erreur pendant la recherche.", "erreur");
+        });
+    }
+
+
+
+    // Affichage calqué sur la recherche TC de la page Bulletin.
+    function afficherListeClients(reponse) {
+
+        const zone = document.getElementById("LISTE_CLIENTS");
+
+        const clients = Array.isArray(reponse)
+            ? reponse
+            : (
+                (reponse && Array.isArray(reponse.clients)) ? reponse.clients :
+                (reponse && reponse.data && Array.isArray(reponse.data.clients))
+                    ? reponse.data.clients
+                    : []
+            );
+
+        zone.innerHTML = "";
+
+        if (!clients.length) {
+            zone.innerHTML =
+                "<div class='client-resultat'>Aucun destinataire trouvé.</div>";
+            zone.classList.add("ouvert");
+            return;
+        }
+
+        clients.forEach(function(client) {
+            const destinataire =
+                client.destination || client.nomClient || client.doit ||
+                client.client || client.nom || "";
+
+            const provenance =
+                client.provenance || client.adresse || client.adresseClient || "";
+
+            if (!destinataire) return;
+
+            const bouton = document.createElement("button");
+            bouton.type = "button";
+            bouton.className = "client-resultat";
+
+            bouton.innerHTML =
+                "<div><strong>" + echapperHTML(destinataire) + "</strong>" +
+                (provenance
+                    ? "<small>" + echapperHTML(provenance) + "</small>"
+                    : "") +
+                "</div><span>Choisir</span>";
+
+            bouton.addEventListener("click", function() {
+                document.getElementById("SAI_DOIT").value = destinataire;
+
+                if (provenance) {
+                    document.getElementById("SAI_ADRESSE").value = provenance;
+                }
+
+                zone.innerHTML = "";
+                zone.classList.remove("ouvert");
+            });
+
+            zone.appendChild(bouton);
+        });
+
+        zone.classList.add("ouvert");
+    }
+
+
+
+   function echapperHTML(texte) {
+    return String(texte || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+
+    function messageLigne(texte, type) {
+
+        const zone = document.getElementById("DIV_MESSAGE_LIGNE");
+
+        zone.className = "message " + type;
+
+        zone.textContent = texte;
+
+    }
+
+
+
+   function initialiserDates() {
+    const aujourdHui = new Date();
+
+    // Premier jour du mois en cours
+    const premierJourMois = new Date(
+        aujourdHui.getFullYear(),
+        aujourdHui.getMonth(),
+        1
+    );
+
+    // Recherche par défaut : du 1er jour du mois à aujourd'hui
+    document.getElementById("SAI_DATE_DEBUT_RECHERCHE").value =
+        dateISO(premierJourMois);
+
+    document.getElementById("SAI_DATE_FIN_RECHERCHE").value =
+        dateISO(aujourdHui);
+
+    // Date proposée lors de la création d'une facture
+    document.getElementById("SAI_DATE_FACTURE").value =
+        dateISO(aujourdHui);
+}
+
+
+
+    function rechercherFactures() {
+
+        sendAction("SEARCH_FACTURE_ESSAI", {
+
+            dateDebut: valeur("SAI_DATE_DEBUT_RECHERCHE"),
+
+            dateFin: valeur("SAI_DATE_FIN_RECHERCHE"),
+
+            numeroFacture: valeur("SAI_RECHERCHE_NUMERO_FACTURE"),
+
+            client: valeur("SAI_RECHERCHE_CLIENT")
+
+        });
+
+    }
+
+
+
+    function afficherListeFactures(factures) {
+
+        const corps = document.getElementById("TB_FACTURES_ESSAI");
+
+
+
+        if (!factures || factures.length === 0) {
+
+            corps.innerHTML =
+
+                "<tr><td colspan='7' class='vide'>Aucune facture trouvée.</td></tr>";
+
+            return;
+
+        }
+
+
+
+        corps.innerHTML = factures.map(function(facture) {
+
+            return `
+
+                <tr>
+
+                    <td>${echapperHTML(facture.idFacture || "")}</td>
+
+                    <td>${echapperHTML(facture.dateFacture || "")}</td>
+
+                    <td>${echapperHTML(facture.numeroFacture || "")}</td>
+
+                    <td>${echapperHTML(facture.doit || "")}</td>
+
+                    <td>${echapperHTML(facture.objet || "")}</td>
+
+                    <td class="droite">${montant(facture.montant)}</td>
+
+                    <td class="centre">
+
+                        <button type="button" class="btn btn-primaire btn-mini"
+
+                            onclick="ouvrirModification(${facture.idFacture})">
+
+                            Modifier
+
+                        </button>
+
+
+
+                        <button type="button" class="btn btn-orange btn-mini"
+
+                            onclick="imprimerFactureListe(${facture.idFacture})">
+
+                            Imprimer
+
+                        </button>
+
+
+
+                        <button type="button" class="btn btn-danger btn-mini"
+
+                            onclick="supprimerFactureListe(${facture.idFacture})">
+
+                            Supprimer
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+
+    function ouvrirNouvelleFacture() {
+
+        document.getElementById("LBL_TITRE_FACTURE").textContent =
+
+            "Nouvelle facture d'essai";
+
+
+
+        document.getElementById("SAI_ID_FACTURE").value = "Nouvelle facture";
+
+        document.getElementById("COMBO_LIBELLE_FACTURE").value =
+
+            "FACTURE PROFORMA";
+
+
+
+        // La facture créée conserve toujours la date du jour.
+        document.getElementById("SAI_DATE_FACTURE").value =
+            dateISO(new Date());
+
+
+
+        document.getElementById("SAI_NUMERO_FACTURE").value = "";
+
+        document.getElementById("SAI_DOIT").value = "";
+
+        document.getElementById("SAI_ADRESSE").value = "";
+
+        document.getElementById("SAI_REFERENCE").value = "DPC/DAC";
+
+        document.getElementById("SAI_OBJET").value = "";
+
+        document.getElementById("SAI_PRESTATION").value = "";
+
+        document.getElementById("SAI_DATE_VERSEMENT").value = "";
+
+        document.getElementById("SAI_QUITTANCE").value = "";
+
+        document.getElementById("SAI_NB").value = "";
+
+        document.getElementById("SAI_NUMERO_FACTURE_DEFINITIVE").value = "";
+
+        document.getElementById("SAI_DATE_FACTURE_DEFINITIVE").value = "";
+
+
+
+        document.getElementById("TB_LIGNES_FACTURE").innerHTML =
+
+            "<tr><td colspan='7' class='vide'>Aucune ligne de facture enregistrée.</td></tr>";
+
+
+
+        document.getElementById("MODAL_FACTURE").classList.add("ouvert");
+
+
+
+        sendAction("NEW_FACTURE_ESSAI", {});
+
+    }
+
+
+
+   function ouvrirModification(idFacture) {
+
+    document.getElementById("LBL_TITRE_FACTURE").textContent =
+
+        "Modification de la facture d'essai";
+
+
+
+    // Important : conserver immédiatement l'identifiant sélectionné.
+
+    document.getElementById("SAI_ID_FACTURE").value = idFacture;
+
+
+
+    document.getElementById("MODAL_FACTURE").classList.add("ouvert");
+
+
+
+    sendAction("LOAD_FACTURE_ESSAI", {
+
+        idFacture: idFacture
+
+    });
+
+}
+
+
+
+    function chargerFacture(facture) {
+
+        document.getElementById("SAI_ID_FACTURE").value =
+
+            facture.idFacture || "";
+
+
+
+        document.getElementById("COMBO_LIBELLE_FACTURE").value =
+
+            facture.libelleFacture || "FACTURE PROFORMA";
+
+
+
+        document.getElementById("SAI_DATE_FACTURE").value =
+
+            facture.dateFacture || "";
+
+
+
+        document.getElementById("SAI_NUMERO_FACTURE").value =
+
+            facture.numeroFacture || "";
+
+
+
+        document.getElementById("SAI_DOIT").value =
+
+            facture.doit || "";
+
+
+
+        document.getElementById("SAI_ADRESSE").value =
+
+            facture.adresse || "";
+
+
+
+        document.getElementById("SAI_REFERENCE").value =
+
+            facture.reference || "";
+
+
+
+        document.getElementById("SAI_OBJET").value =
+
+            facture.objet || "";
+
+
+
+        document.getElementById("SAI_PRESTATION").value =
+
+            facture.prestation || "";
+
+
+
+        document.getElementById("SAI_DATE_VERSEMENT").value =
+
+            facture.dateVersement || "";
+
+
+
+        document.getElementById("SAI_QUITTANCE").value =
+
+            facture.quittance || "";
+
+
+
+        document.getElementById("SAI_NB").value =
+
+            facture.nb || "";
+
+
+
+        document.getElementById("SAI_NUMERO_FACTURE_DEFINITIVE").value =
+
+            facture.numeroFactureDefinitive || "";
+
+
+
+        document.getElementById("SAI_DATE_FACTURE_DEFINITIVE").value =
+
+            facture.dateFactureDefinitive || "";
+
+    }
+
+
+
+    function donneesFacture() {
+
+        return {
+
+            idFacture: valeur("SAI_ID_FACTURE"),
+
+            libelleFacture: valeur("COMBO_LIBELLE_FACTURE"),
+
+            dateFacture: valeur("SAI_DATE_FACTURE"),
+
+            numeroFacture: valeur("SAI_NUMERO_FACTURE"),
+
+            doit: valeur("SAI_DOIT"),
+
+            adresse: valeur("SAI_ADRESSE"),
+
+            reference: valeur("SAI_REFERENCE"),
+
+            objet: valeur("SAI_OBJET"),
+
+            prestation: valeur("SAI_PRESTATION"),
+
+            dateVersement: valeur("SAI_DATE_VERSEMENT"),
+
+            quittance: valeur("SAI_QUITTANCE"),
+
+            nb: valeur("SAI_NB"),
+
+            numeroFactureDefinitive: valeur("SAI_NUMERO_FACTURE_DEFINITIVE"),
+
+            dateFactureDefinitive: valeur("SAI_DATE_FACTURE_DEFINITIVE")
+
+        };
+
+    }
+
+
+
+    function validerFacture() {
+
+        const champs = [
+
+            ["SAI_DATE_FACTURE", "La date est obligatoire."],
+
+            ["SAI_NUMERO_FACTURE", "Le numéro facture est obligatoire."],
+
+            ["SAI_DOIT", "Le champ Doit est obligatoire."],
+
+            ["SAI_OBJET", "L'objet est obligatoire."],
+
+            ["SAI_PRESTATION", "La prestation est obligatoire."]
+
+        ];
+
+
+
+        for (let i = 0; i < champs.length; i++) {
+
+            if (valeur(champs[i][0]) === "") {
+
+                messageFacture(champs[i][1], "erreur");
+
+                document.getElementById(champs[i][0]).focus();
+
+                return false;
+
+            }
+
+        }
+
+
+
+        return true;
+
+    }
+
+
+
+    function afficherLignes(lignes) {
+
+        const corps = document.getElementById("TB_LIGNES_FACTURE");
+
+
+
+        if (!lignes || lignes.length === 0) {
+
+            corps.innerHTML =
+
+                "<tr><td colspan='7' class='vide'>Aucune ligne de facture enregistrée.</td></tr>";
+
+            return;
+
+        }
+
+
+
+        corps.innerHTML = lignes.map(function(ligne, index) {
+
+            return `
+
+                <tr>
+
+                    <td class="centre">${index + 1}</td>
+
+                    <td>${echapperHTML(ligne.designation || "")}</td>
+
+                    <td>${echapperHTML(ligne.unite || "")}</td>
+
+                    <td class="droite">${ligne.quantite || 0}</td>
+
+                    <td class="droite">${montant(ligne.prixUnitaire)}</td>
+
+                    <td class="droite">${montant(ligne.total)}</td>
+
+                    <td class="centre">
+
+                        <button class="btn btn-danger btn-mini" type="button"
+
+                            onclick="supprimerLigne(${ligne.idLigne})">
+
+                            Supprimer
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+
+    function ajouterLigne() {
+
+        const idFacture = valeur("SAI_ID_FACTURE");
+
+
+
+        if (idFacture === "" || idFacture === "Nouvelle facture") {
+
+            messageFacture(
+
+                "Enregistrez d'abord la facture avant d'ajouter une ligne.",
+
+                "info"
+
+            );
+
+            return;
+
+        }
+
+
+
+        document.getElementById("MODAL_LIGNE_FACTURE").dataset.idFacture =
+
+            idFacture;
+
+
+
+        document.getElementById("MODAL_LIGNE_FACTURE").classList.add("ouvert");
+
+
+
+        sendAction("LOAD_TYPE_ESSAI_OPTIONS", {});
+
+    }
+
+
+
+    function chargerTypesEssais(types) {
+
+        const combo = document.getElementById("COMBO_TYPE_ESSAI");
+
+
+
+        combo.innerHTML =
+
+            "<option value=''>-- Sélectionnez un type d'essai --</option>";
+
+
+
+        types.forEach(function(type) {
+
+            const option = document.createElement("option");
+
+
+
+            option.value = type.idTypeEssai;
+
+            option.textContent = type.designation;
+
+            option.dataset.prix = type.prixUnitaire || 0;
+
+            option.dataset.unite = type.unite || "";
+
+
+
+            combo.appendChild(option);
+
+        });
+
+    }
+
+
+
+    function appliquerTypeEssai() {
+
+        const combo = document.getElementById("COMBO_TYPE_ESSAI");
+
+        const option = combo.options[combo.selectedIndex];
+
+
+
+        if (!option || combo.value === "") {
+
+            return;
+
+        }
+
+
+
+        document.getElementById("SAI_PRIX_UNITAIRE_LIGNE").value =
+
+            option.dataset.prix;
+
+
+
+        document.getElementById("SAI_UNITE_LIGNE").value =
+
+            option.dataset.unite;
+
+
+
+        calculerTotalLigne();
+
+    }
+
+
+
+    function calculerTotalLigne() {
+
+        const quantite = Number(valeur("SAI_QUANTITE_LIGNE") || 0);
+
+        const prix = Number(valeur("SAI_PRIX_UNITAIRE_LIGNE") || 0);
+
+
+
+        document.getElementById("SAI_TOTAL_LIGNE").value =
+
+            montant(quantite * prix);
+
+    }
+
+
+
+    function enregistrerLigne() {
+
+        const idFacture =
+
+            document.getElementById("MODAL_LIGNE_FACTURE").dataset.idFacture;
+
+
+
+        if (valeur("COMBO_TYPE_ESSAI") === "") {
+
+            messageLigne("Sélectionnez un type d'essai.", "erreur");
+
+            return;
+
+        }
+
+
+
+        sendAction("SAVE_FACTURE_ESSAI_LINE", {
+
+            idFacture: idFacture,
+
+            idTypeEssai: valeur("COMBO_TYPE_ESSAI"),
+
+            quantite: valeur("SAI_QUANTITE_LIGNE"),
+
+            prixUnitaire: valeur("SAI_PRIX_UNITAIRE_LIGNE")
+
+        });
+
+
+
+        document.getElementById("MODAL_LIGNE_FACTURE").classList.remove("ouvert");
+
+    }
+
+
+
+    function supprimerLigne(idLigne) {
+
+        if (confirm("Voulez-vous supprimer cette ligne ?")) {
+
+            sendAction("DELETE_FACTURE_ESSAI_LINE", {
+
+                idLigne: idLigne
+
+            });
+
+        }
+
+    }
+
+
+
+  function imprimerFactureListe(idFacture) {
+
+    const champFacture = document.getElementById("A6");
+
+    const boutonImpression = document.getElementById("A7");
+
+
+
+    if (!champFacture || !boutonImpression) {
+
+        afficherMessage(
+
+            "Le bouton d'impression WEBDEV est introuvable.",
+
+            "erreur"
+
+        );
+
+        return;
+
+    }
+
+
+
+    if (!idFacture || idFacture === "Nouvelle facture") {
+
+        messageFacture(
+
+            "Enregistrez d'abord la facture avant de l'imprimer.",
+
+            "info"
+
+        );
+
+        return;
+
+    }
+
+
+
+    champFacture.value = idFacture;
+
+    boutonImpression.click();
+
+}
+
+
+
+    function supprimerFactureListe(idFacture) {
+
+        if (confirm("Voulez-vous supprimer cette facture et ses lignes ?")) {
+
+            sendAction("DELETE_FACTURE_ESSAI", {
+
+                idFacture: idFacture
+
+            });
+
+        }
+
+    }
+
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        initialiserDates();
+
+
+
+        document.getElementById("BTN_RECHERCHER_FACTURE")
+
+            .addEventListener("click", rechercherFactures);
+
+
+
+        document.getElementById("BTN_RECHERCHER_CLIENT")
+
+            .addEventListener("click", rechercherClients);
+
+
+
+        document.getElementById("SAI_DOIT")
+
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    rechercherClients();
+
+                }
+
+            });
+
+
+
+        document.getElementById("SAI_DOIT")
+
+            .addEventListener("input", function() {
+
+                document.getElementById("LISTE_CLIENTS")
+
+                    .classList.remove("ouvert");
+
+            });
+
+
+
+        document.getElementById("BTN_NOUVELLE_FACTURE")
+
+            .addEventListener("click", ouvrirNouvelleFacture);
+
+
+
+        document.getElementById("BTN_FERMER_FACTURE_HAUT")
+
+            .addEventListener("click", function() {
+
+                document.getElementById("MODAL_FACTURE").classList.remove("ouvert");
+
+            });
+
+
+
+        document.getElementById("BTN_FERMER_FACTURE_BAS")
+
+            .addEventListener("click", function() {
+
+                document.getElementById("MODAL_FACTURE").classList.remove("ouvert");
+
+            });
+
+
+
+        document.getElementById("BTN_AJOUTER_LIGNE")
+
+            .addEventListener("click", ajouterLigne);
+
+
+
+        document.getElementById("BTN_ENREGISTRER_FACTURE")
+
+            .addEventListener("click", function() {
+
+                if (validerFacture()) {
+
+                    sendAction("SAVE_FACTURE_ESSAI", donneesFacture());
+
+                }
+
+            });
+
+
+
+        document.getElementById("BTN_IMPRIMER_FACTURE")
+
+            .addEventListener("click", function() {
+
+                imprimerFactureListe(valeur("SAI_ID_FACTURE"));
+
+            });
+
+
+
+        document.getElementById("BTN_BULLETIN_ESSAI")
+
+            .addEventListener("click", function() {
+
+                sendAction("OPEN_BULLETIN_ESSAI", {
+
+                    idFacture: valeur("SAI_ID_FACTURE")
+
+                });
+
+            });
+
+
+
+        document.getElementById("BTN_SUPPRIMER_FACTURE")
+
+            .addEventListener("click", function() {
+
+                supprimerFactureListe(valeur("SAI_ID_FACTURE"));
+
+            });
+
+
+
+        document.getElementById("BTN_FERMER_LIGNE_HAUT")
+
+            .addEventListener("click", function() {
+
+                document.getElementById("MODAL_LIGNE_FACTURE").classList.remove("ouvert");
+
+            });
+
+
+
+        document.getElementById("BTN_FERMER_LIGNE_BAS")
+
+            .addEventListener("click", function() {
+
+                document.getElementById("MODAL_LIGNE_FACTURE").classList.remove("ouvert");
+
+            });
+
+
+
+        document.getElementById("COMBO_TYPE_ESSAI")
+
+            .addEventListener("change", appliquerTypeEssai);
+
+
+
+        document.getElementById("SAI_QUANTITE_LIGNE")
+
+            .addEventListener("input", calculerTotalLigne);
+
+
+
+        document.getElementById("SAI_PRIX_UNITAIRE_LIGNE")
+
+            .addEventListener("input", calculerTotalLigne);
+
+
+
+        document.getElementById("BTN_ENREGISTRER_LIGNE")
+
+            .addEventListener("click", enregistrerLigne);
+
+
+
+        rechercherFactures();
+
+    });
+
+</script>
+
+</body>
+
+</html>

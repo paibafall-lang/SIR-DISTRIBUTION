@@ -28,19 +28,25 @@ import {
   Wifi,
   Menu,
 } from "lucide-react";
-import fields from "../mobile/fields.json";
-import Connected from "./Connected";
+
+import SettingsPage, { loadLists } from "./SettingsPage";
+import Teams, { ApkLink } from "./Teams";
+import { Session, request, type Workspace, type Right } from "./Session";
+import { Settings as Channels, Tarifs } from "../gestion/settings";
+declare global {
+  interface Window {
+    senedis?: (action: string, payload?: unknown) => Promise<any>;
+  }
+}
 import Form, { fresh, Summary, type Report } from "./Form";
 import Charts from "./Charts";
 import "./style.css";
 import { MapView, exportCsv } from "./Reports";
-const demoOnly = import.meta.env.MODE === "demo";
-const storageKey = demoOnly ? "sir-distribution-demo-v1" : "sir-v1";
 const nav = [
   "Accueil",
   "Interventions",
   "Cartographie",
-  "Référentiels",
+  "Paramétrage",
   "Équipes et véhicules",
   "Rapports",
   "Administration",
@@ -63,44 +69,110 @@ const icons = [
   RefreshCw,
   UserRound,
 ];
-const zones = fields[6].options,
-  natures = fields[5].options;
 const month = new Date().toISOString().slice(0, 7);
-const days = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
-const demo: Report[] = Array.from({ length: 128 }, (_, i) => {
-  const z =
-    [0, 4, 1, 3][i] ??
-    [31, 54, 74, 91, 107, 128].findIndex((end) => ((i - 4) * 37) % 124 < end);
-  const bucket = [22, 53, 77, 93, 111, 122, 128].findIndex((end) => i < end);
-  const day = Math.floor(((7 - bucket) * days) / 7);
-  return {
-    id: "IR-" + month.slice(0, 4) + "-" + String(128 - i).padStart(6, "0"),
-    step: 6,
-    files: [],
-    log: [],
-    status: i === 2 ? "À corriger" : i % 7 === 1 ? "Transmise" : "Validée",
-    result: i < 46 ? "Défauts localisés" : i < 109 ? "Essais concluants" : "",
-    v: {
-      1: month + "-" + String(day).padStart(2, "0"),
-      2: ["10:24", "08:47", "16:03", "09:31"][i % 4],
-      3: "Agent " + "ABC"[i % 3],
-      4: fields[3].options[i % 9],
-      6: natures[i % 5],
-      7: zones[z],
-      ...(i < 46
-        ? {
-            20: "Autre",
-            "20x":
-              (14.68 + ((i * 17) % 47) * 0.002).toFixed(4) +
-              ", " +
-              (-17.48 + ((i * 13) % 47) * 0.004).toFixed(4),
+function App({ initial, account, storageKey, logout }: Workspace) {
+  const moduleFrame = React.useRef<HTMLIFrameElement>(null);
+  const [createAction, setCreateAction] = useState<HTMLButtonElement | null>(null);
+  const key = storageKey + ":references";
+  const [rights, setRights] = useState(account.droits);
+  const [adminTab, setAdminTab] = useState("");
+  const [active, open] = useState<Right | null>(null);
+  React.useLayoutEffect(() => {
+    const frame = moduleFrame.current;
+    setCreateAction(null);
+    if (!frame) return;
+    let watcher: MutationObserver | undefined;
+    function connect() {
+      watcher?.disconnect();
+      const button = frame?.contentDocument?.querySelector<HTMLButtonElement>("#BTN_NOUVEAU, #BTN_NOUVELLE_FACTURE");
+      if (!button) return;
+      const sync = () => setCreateAction(button.hidden || button.disabled ? null : button);
+      watcher = new MutationObserver(sync);
+      watcher.observe(button, { attributes: true, attributeFilter: ["hidden", "disabled"] });
+      sync();
+    }
+    frame.addEventListener("load", connect);
+    connect();
+    return () => { watcher?.disconnect(); frame.removeEventListener("load", connect); };
+  }, [active]);
+  const [notice, notify] = useState("");
+  const native = ["", "Interventions", "Cartographie", "Parametrage", "Equipes", "Rapports"];
+  const has = (name: string) => Number(account.admin) === 1 || rights.some(r => r.chemin === name);
+  const interventions = has("Interventions");
+  const validate = interventions && has("Validation");
+  const reset = interventions && has("Reinitialisation");
+  const modules = rights.filter(r => ["Transformateur","facturation","bulletinessaie"].includes(r.chemin));
+  const admin = rights.filter(r => r.idFonctionnalite >= 2000000000 && Number(account.admin) === 1);
+  function allowed(n: number) {
+    if (n >= 1 && n <= 5) return has(native[n]);
+    if (n === 6) return admin.length > 0;
+    if (n === 10) return validate;
+    if (n === 12) return interventions || has("Cartographie") || has("Rapports");
+    if ([7,9,11].includes(n)) return interventions;
+    return [0,8,14].includes(n);
+  }
+  React.useLayoutEffect(() => {
+    window.senedis = async (action, payload) => {
+      try {
+        if (action === "LOGOUT") {
+          await logout();
+          return { success: true, action };
+        }
+        const r = await request(action, payload);
+        if (r.page === "connexion") {
+          location.reload();
+          return r;
+        }
+        if (r.page === "PROFIL") {
+          go(8);
+          return r;
+        }
+        if (r.page) {
+          const target = rights.find((x) => x.chemin === r.page);
+          if (target && native.includes(target.chemin)) go(native.indexOf(target.chemin));
+          else if (target && [...modules,...admin].includes(target)) {
+            go(14);
+            open(target);
           }
-        : {}),
-      8: "F0" + (1 + (i % 3)),
-    },
-  };
-});
-function App({ initial }: { initial: Report[] }) {
+        }
+        if (
+          action === "ADD_USER_RIGHT" ||
+          action === "DELETE_USER_RIGHT" ||
+          action === "SAVE_USER"
+        ) {
+          const profile = await request("LOAD_PROFILE");
+          if (profile.success) setRights(profile.droits);
+        }
+        return r;
+      } catch {
+        return { action, success: false, message: "Serveur indisponible." };
+      }
+    };
+    return () => {
+      delete window.senedis;
+    };
+  }, [rights, logout]);
+  async function launch(r: Right, tab = "") {
+    setAdminTab(tab);
+    const result = await window.senedis!("OPEN_FUNCTIONALITY", {
+      idFonctionnalite: r.idFonctionnalite,
+    });
+    if (!result.success) notify(result.message || "Accès refusé.");
+  }
+  const shortcuts = (items: Right[]) =>
+    items.map((r) => (
+      <button
+        key={r.idFonctionnalite}
+        className={
+          active?.idFonctionnalite === r.idFonctionnalite ? "active" : ""
+        }
+        onClick={() => launch(r)}
+      >
+        <Layers size={19} />
+        {r.titre}
+      </button>
+    ));
+  const [lists, setLists] = useState(() => loadLists(key));
   const [rows, update] = useState(initial),
     [page, p] = useState(0),
     [id, pick] = useState(""),
@@ -118,6 +190,26 @@ function App({ initial }: { initial: Report[] }) {
       window.removeEventListener("offline", fn);
     };
   }, []);
+  const [teamOptions, setTeamOptions] = useState<Record<string,string[]>>({});
+  React.useEffect(()=>{
+    if(page!==11)return;
+    let cancelled=false;
+    request("TEAM_OPTIONS").then(r=>{
+      if(cancelled)return;
+      if(!r.success)throw Error();
+      const result:Record<string,string[]>={};
+      for(const key of ["3","4","5"]){
+        const list:string[]=r.choices[key];
+        if(list.length)result[key]=key==="3"?list:[...list,"Autre"];
+      }
+      setTeamOptions(result);
+    }).catch(()=>{if(!cancelled)notify("Équipes indisponibles. Vérifiez votre connexion.")});
+    return ()=>{cancelled=true};
+  },[page]);
+  const choices = (id: string) =>
+    Array.from(
+      new Set([...lists[id], ...rows.map((x) => x.v[id]).filter(Boolean)]),
+    );
   const r = rows.find((x) => x.id === id)!;
   function save(item: Report) {
     const next = rows.some((x) => x.id === item.id)
@@ -129,6 +221,9 @@ function App({ initial }: { initial: Report[] }) {
       .catch(() => fail(true));
   }
   function go(n: number) {
+    if (!allowed(n)) return;
+    open(null);
+    notify("");
     p(n);
     toggle(false);
     skip(0);
@@ -136,6 +231,7 @@ function App({ initial }: { initial: Report[] }) {
     window.scrollTo(0, 0);
   }
   function create() {
+    if (!interventions) return;
     const x = fresh();
     save(x);
     pick(x.id);
@@ -166,7 +262,7 @@ function App({ initial }: { initial: Report[] }) {
         .includes(query.toLowerCase()),
   );
   const home = page === 0;
-  const add = (
+  const add = interventions && (
     <button className="primary" onClick={create}>
       <Plus />
       Nouvelle intervention
@@ -177,6 +273,7 @@ function App({ initial }: { initial: Report[] }) {
     filter(filters.map((x, j) => (j === i ? v : x)));
   }
   function link(n: number) {
+    if (!allowed(n)) return null;
     const Icon = icons[n];
     return (
       <button
@@ -189,7 +286,26 @@ function App({ initial }: { initial: Report[] }) {
       </button>
     );
   }
-  function removeDraft() {
+  
+ const [resetting,setResetting]=useState(false);
+ const resetKey=storageKey+":reset";
+ React.useEffect(()=>{
+ const sync=(e:StorageEvent)=>{if(e.key===resetKey)location.reload()};
+ window.addEventListener("storage",sync);
+ return ()=>window.removeEventListener("storage",sync);
+ },[resetKey]);
+ async function resetInterventions(){
+ if(!reset||!rows.length||resetting)return;
+ if(!window.confirm("Supprimer définitivement toutes vos interventions sur ce navigateur ("+rows.length+"), y compris les brouillons, les dossiers en attente et leurs pièces jointes ? Les filtres ne limitent pas la suppression. Les autres comptes, les transformateurs et les référentiels seront conservés."))return;
+ setResetting(true);
+ try{
+ await set(storageKey,[]);
+ update([]);pick("");fail(false);go(1);
+ notify("Interventions réinitialisées pour ce compte sur cet appareil.");
+ try{localStorage.setItem(resetKey,String(Date.now()))}catch{}
+ }catch{fail(true)}finally{setResetting(false)}
+ }
+ function removeDraft() {
     if (!confirm("Supprimer définitivement ce brouillon local et ses pièces ?"))
       return;
     const next = rows.filter((x) => x.id !== id);
@@ -201,6 +317,7 @@ function App({ initial }: { initial: Report[] }) {
       .catch(() => fail(true));
   }
   function decide(status: string) {
+    if (!validate) return;
     const note = prompt(
       status === "Validée"
         ? "Commentaire de validation administrative (simulation)"
@@ -220,25 +337,19 @@ function App({ initial }: { initial: Report[] }) {
       ],
     });
   }
-  if (page === 13)
-    return (
-      <section className="login">
-        <h1>SIR Distribution</h1>
-        <p>
-          Session de démonstration fermée. Les données restent sur cet appareil.
-        </p>
-        <button className="primary" onClick={() => go(0)}>
-          Ouvrir la démonstration
-        </button>
-      </section>
-    );
   return (
     <>
       <aside className={menu ? "open" : ""}>
         <strong>SIR Distribution</strong>
         <span>Senelec</span>
-        {icons.slice(0, 7).map((_, i) => link(i))}
-        <button className="exit" onClick={() => go(13)}>
+        {icons.slice(0, 6).map((_, i) => link(i))}
+        {modules.length > 0 && (
+          <div className="groupLabel">Essais et mesures</div>
+        )}
+        {shortcuts(modules)}
+        {admin.length > 0 && link(6)}
+        <ApkLink />
+        <button className="exit" onClick={logout}>
           <LogOut />
           Déconnexion
         </button>
@@ -251,18 +362,13 @@ function App({ initial }: { initial: Report[] }) {
         >
           <Menu /> SIR Distribution
         </button>
-        <small className="desktop">Démo locale</small>
-        {demoOnly ? (
-          <small>Données fictives uniquement</small>
-        ) : (
-          <a href="#api">Connexion API</a>
-        )}
-        <button aria-label="À valider" onClick={() => go(10)}>
+        <small className="desktop">Interventions locales</small>
+        {validate && <button aria-label="À valider" onClick={() => go(10)}>
           <Bell />
           <i />
-        </button>
+        </button>}
         <button className="profile" onClick={() => go(8)}>
-          <UserRound /> Responsable technique <ChevronDown />
+          <UserRound /> {account?.nom || "Mon compte"} <ChevronDown />
         </button>
       </header>
       <main onClick={() => toggle(false)}>
@@ -271,16 +377,23 @@ function App({ initial }: { initial: Report[] }) {
             Échec de sauvegarde locale. Gardez cette page ouverte.
           </p>
         )}
+        {notice && <p role="alert">{notice}</p>}
         <div className="heading">
           <div>
-            <h1>{home ? "Tableau de bord" : nav[page]}</h1>
-            {home && <p>Suivi des interventions réseau</p>}
+            <h1>{active?.titre ?? (home ? "Tableau de bord" : nav[page])}</h1>
+            {home && interventions && <p>Suivi des interventions réseau</p>}
           </div>
+          {active && createAction && (
+            <button className="primary" onClick={() => createAction.click()}>
+              <Plus /> {createAction.textContent?.replace(/^\s*\+\s*/, "").trim()}
+            </button>
+          )}
           {page < 2 && <div className={home ? "desktop" : ""}>{add}</div>}
         </div>
-        {home && (
+        {home && !interventions && <section><h2>Mes accès</h2><div className="accessGrid">{[2,3,4,5,6].map(link)}{shortcuts(modules)}</div>{!modules.length && ![2,3,4,5,6].some(allowed) && <p>Aucun module attribué. Contactez votre administrateur.</p>}</section>}
+        {home && interventions && (
           <div className="mobile landing">
-            <h1>Bonjour, Agent</h1>
+            <h1>Bonjour, {account.nom}</h1>
             <p>
               {online ? <Wifi /> : <WifiOff />}
               {online ? "En ligne" : "Hors connexion"}
@@ -297,12 +410,12 @@ function App({ initial }: { initial: Report[] }) {
             </div>
           </div>
         )}
-        {[0, 1, 2, 5, 10].includes(page) && (
+        {(!home || interventions) && [0, 1, 2, 5, 10].includes(page) && (
           <div className={home ? "filters" : "filters listFilters"}>
             {[
               ["Ce mois", "Aujourd’hui", "Toutes les périodes"],
-              ["Toutes les zones", ...zones],
-              ["Toutes les natures", ...natures],
+              ["Toutes les zones", ...choices("7")],
+              ["Toutes les natures", ...choices("6")],
             ].map((opts, i) => {
               const Icon = [Calendar, Layers, Tag][i];
               return (
@@ -324,7 +437,7 @@ function App({ initial }: { initial: Report[] }) {
             })}
           </div>
         )}
-        {home && (
+        {home && interventions && (
           <div className="desktop">
             <div className="cards">
               {[
@@ -352,7 +465,7 @@ function App({ initial }: { initial: Report[] }) {
                 );
               })}
             </div>
-            <Charts rows={filtered} />
+            <Charts zones={choices("7")} rows={filtered} />
           </div>
         )}
         {page === 7 && (
@@ -363,9 +476,9 @@ function App({ initial }: { initial: Report[] }) {
         )}
         {page === 1 && (
           <div className="row">
-            <button onClick={() => go(10)}>À valider</button>
+            {validate && <button onClick={() => go(10)}>À valider</button>}
             <button onClick={() => go(9)}>Brouillons</button>
-            {link(7)}
+            {link(7)}{reset && <button className="clearReports" disabled={resetting||!rows.length} onClick={resetInterventions}>Réinitialiser les interventions</button>}
           </div>
         )}
         {page === 5 && (
@@ -379,7 +492,7 @@ function App({ initial }: { initial: Report[] }) {
             </button>
           </div>
         )}
-        {[0, 1, 5, 7, 9, 10].includes(page) && (
+        {(!home || interventions) && [0, 1, 5, 7, 9, 10].includes(page) && (
           <section className="table">
             <h2>
               <List />
@@ -450,7 +563,7 @@ function App({ initial }: { initial: Report[] }) {
                         <button
                           onClick={() => {
                             pick(x.id);
-                            go(x.status === "Brouillon" ? 11 : 12);
+                            go(interventions && x.status === "Brouillon" ? 11 : 12);
                           }}
                         >
                           <Eye />
@@ -482,7 +595,12 @@ function App({ initial }: { initial: Report[] }) {
           <button onClick={removeDraft}>Supprimer le brouillon</button>
         )}
         {page === 11 && (
-          <Form r={r} save={save} close={(queue) => go(queue ? 7 : 9)} />
+          <Form
+            lists={{...lists,...teamOptions}}
+            r={r}
+            save={save}
+            close={(queue) => go(queue ? 7 : 9)}
+          />
         )}
         {page === 12 && (
           <section>
@@ -495,7 +613,7 @@ function App({ initial }: { initial: Report[] }) {
             ))}
             <div className="row">
               <button onClick={() => window.print()}>Imprimer</button>
-              {pending(r) && (
+              {validate && pending(r) && (
                 <>
                   <button onClick={() => decide("À corriger")}>
                     Retourner pour correction
@@ -508,22 +626,10 @@ function App({ initial }: { initial: Report[] }) {
             </div>
           </section>
         )}
-        {[3, 4].includes(page) && (
-          <section>
-            {fields
-              .filter((f) =>
-                (page === 3 ? [6, 7, 8, 9, 10, 16] : [3, 4, 5]).includes(+f.id),
-              )
-              .map((f) => (
-                <details key={f.id}>
-                  <summary>{f.label}</summary>
-                  {f.options.map((o) => (
-                    <p key={o}>{o}</p>
-                  ))}
-                </details>
-              ))}
-          </section>
+        {page === 3 && (
+          <SettingsPage lists={lists} storage={key} onSave={setLists} />
         )}
+        {page === 4 && <Teams />}
         {page === 2 && (
           <MapView
             rows={filtered}
@@ -533,8 +639,21 @@ function App({ initial }: { initial: Report[] }) {
             }}
           />
         )}
-        {page === 6 && (
+        {page === 6 && admin.length > 0 && (
           <section>
+            <h2>Comptes et configuration</h2>
+            <div className="accessGrid">{shortcuts(admin)}</div>
+            {admin.filter(r => r.chemin === "GestionUtilisateur").map(r => (
+              <div key={r.chemin}>
+                <h2>Paramétrer les droits</h2>
+                <p>Créez une procédure, rattachez-lui une page puis attribuez cette fonctionnalité aux utilisateurs.</p>
+                <div className="accessGrid">
+                  <button onClick={() => launch(r,"procedure")}>Ajouter une procédure</button>
+                  <button onClick={() => launch(r,"functionality")}>Ajouter une fonctionnalité</button>
+                  <button onClick={() => launch(r,"rights")}>Attribuer des droits</button>
+                </div>
+              </div>
+            ))}
             <h2>Journal des décisions locales</h2>
             {rows.flatMap((x) =>
               x.log.map((l) => (
@@ -543,35 +662,49 @@ function App({ initial }: { initial: Report[] }) {
                 </p>
               )),
             )}
-            Les habilitations restent à valider.
           </section>
         )}
         {page === 8 && (
           <section>
-            <h2>Responsable technique</h2>Profil de démonstration · Données
-            fictives uniquement
-            <button onClick={() => go(13)}>Déconnexion</button>
+            <h2>{account.nom}</h2>
+            <p>{account.login}</p>
+            <ApkLink />
+            <h3>Mes accès</h3>
+            <div className="accessGrid">{[1,2,3,4,5].map(link)}{shortcuts([...modules,...admin])}</div>
+            <button onClick={logout}>
+              <LogOut />
+              Déconnexion
+            </button>
           </section>
         )}
+        {active &&
+          (active.chemin === "Tarifs" ? (
+            <Tarifs />
+          ) : ["SMTP", "SMS"].includes(active.chemin) ? (
+            <Channels
+              key={active.chemin}
+              page={active.chemin}
+              go={() => go(6)}
+            />
+          ) : (
+            <iframe
+              key={active.chemin}
+              ref={moduleFrame}
+              className="sirModule"
+              title={active.titre}
+              src={
+                import.meta.env.BASE_URL +
+                "gestion/pages/" +
+                active.chemin +
+                ".html" + (active.chemin === "GestionUtilisateur" && adminTab ? "#" + adminTab : "")
+              }
+            />
+          ))}
       </main>
       <footer>{[0, 1, 7, 8].map(link)}</footer>
     </>
   );
 }
-window.addEventListener("hashchange", () => window.location.reload());
-if (demoOnly && "serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register(import.meta.env.BASE_URL + "sw.js")
-    .catch(() => console.warn("Cache hors ligne indisponible"));
-const root = createRoot(document.getElementById("root")!);
-if (!demoOnly && location.hash === "#api") root.render(<Connected />);
-else
-  get<Report[]>(storageKey)
-    .then((data) => root.render(<App initial={data || demo} />))
-    .catch(() =>
-      root.render(
-        <p role="alert">
-          Stockage local inaccessible. Autorisez IndexedDB et rechargez.
-        </p>,
-      ),
-    );
+createRoot(document.getElementById("root")!).render(
+  <Session Dashboard={App} />,
+);

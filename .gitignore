@@ -16,3 +16,6 @@ mobile/android/
 
 /mysql.php
 /artifacts/
+
+/gestion/private/config.php
+/gestion/private/*.sqlite*

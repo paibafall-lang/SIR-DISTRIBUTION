@@ -670,3 +670,243 @@ header a {
 .geo + .row select {
   max-width: 100%;
 }
+
+.refs p {
+  color: #456458;
+  line-height: 1.5;
+}
+.refTabs,
+.refs form,
+.refLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.refTabs button {
+  background: #edf5f1;
+}
+.refTabs button[aria-pressed="true"] {
+  background: #006b3b;
+  color: white;
+}
+.refs form input {
+  flex: 1 1 14rem;
+}
+.refs form button {
+  flex: none;
+  margin: 0;
+}
+.refs [role="status"] {
+  min-height: 2rem;
+  padding-top: 0.5rem;
+  color: #005b2c;
+}
+.refLine {
+  border-top: 1px solid #dae6df;
+  padding: 0.35rem 0;
+}
+.refLine span {
+  flex: 1;
+  min-width: 5rem;
+  overflow-wrap: anywhere;
+}
+.refLine button:last-child {
+  color: #a22d2d;
+}
+@media (max-width: 540px) {
+  .refLine button {
+    padding: 0.4rem;
+  }
+  .refTabs button {
+    font-size: 0.85rem;
+    padding: 0.5rem;
+  }
+}
+
+.importList {
+  display: grid;
+  gap: 0.65rem;
+  background: #f2f8f5;
+  border: 1px solid #d2e5da;
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.importList .row {
+  flex-wrap: wrap;
+}
+.importList a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #005b2c;
+}
+.importList ul {
+  margin: 0;
+  max-height: 12rem;
+  overflow: auto;
+  background: white;
+  border-radius: 0.5rem;
+  padding: 0.7rem 2rem;
+}
+.importList input[type="checkbox"] {
+  accent-color: #006b3b;
+}
+.importList div:empty {
+  display: none;
+}
+
+.network label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.network input,
+.network textarea,
+.network select {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.network [role="alert"] {
+  color: #8c3600;
+}
+
+body:has(.sirAuth) {
+  padding: 0;
+}
+.sirAuth {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background: linear-gradient(135deg, #e3f2ed, #f6f9f7 60%, #e2ede7);
+}
+.sirAuth section {
+  width: min(100%, 440px);
+  background: white;
+  padding: clamp(1.4rem, 4vw, 2.4rem);
+  box-shadow: 0 20px 70px #073e2a18;
+  border: 1px solid #d6e5dd;
+  border-radius: 20px;
+}
+.sirBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--nav);
+  font-weight: 700;
+  font-size: 1.22rem;
+  margin-bottom: 1.8rem;
+}
+.sirBrand svg {
+  background: var(--nav);
+  color: #ffd02b;
+  padding: 7px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+.sirAuth h1 {
+  font-size: 2rem;
+  margin-bottom: 0.35rem;
+}
+.sirAuth p {
+  line-height: 1.45;
+  color: #49675b;
+}
+.sirAuth form {
+  display: grid;
+  gap: 0.65rem;
+  box-shadow: none;
+  border: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+.sirAuth label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+  margin-top: 0.55rem;
+}
+.sirAuth form > div {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1px solid #a9bfb4;
+  padding: 0 0.75rem;
+  color: var(--green);
+}
+.sirAuth form > div:focus-within {
+  outline: 2px solid var(--green);
+}
+.sirAuth form > div input {
+  border: none;
+  flex: 1;
+  outline: none;
+  width: 100%;
+}
+.sirAuth .primary {
+  margin: 1rem 0 0;
+  width: 100%;
+}
+.sirAuth [role="status"] {
+  color: #8e3b0b;
+}
+.sirModule {
+  width: 100%;
+  height: calc(100dvh - 11rem);
+  min-height: 460px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.groupLabel {
+  margin: 1rem 1.25rem 0.4rem;
+  color: #b6decc;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+aside button {
+  padding-block: 0.76rem;
+  text-align: left;
+  gap: 0.8rem;
+  font-size: 1rem;
+}
+aside button svg {
+  flex-shrink: 0;
+}
+.accessGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 2rem;
+}
+.accessGrid button {
+  background: #edf7f0;
+  justify-content: start;
+  text-align: left;
+  padding: 1rem;
+}
+.sirTools form,
+.sirTools label {
+  display: grid;
+  gap: 0.5rem;
+}
+.sirTools form {
+  max-width: 680px;
+  margin: 1rem 0;
+}
+.sirTools button {
+  background: var(--green);
+  color: #fff;
+  margin: 0 auto 0 0;
+}
+
+button.clearReports{color:#992d21;border:1px solid #e3bdb5;margin-left:auto;background:white}button.clearReports:hover{background:#fff0eb}
+
+main .sirModule {display:block;margin-top:var(--gap);border:0;background:transparent;border-radius:0;height:calc(100dvh - 11rem)}

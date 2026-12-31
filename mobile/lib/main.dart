@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -20,8 +21,7 @@ const dark = Color(0xff063b28);
 late Database db;
 late List<Map<String, dynamic>> fields;
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+Future<void> initializeStorage() async {
   fields = List<Map<String, dynamic>>.from(
     jsonDecode(await rootBundle.loadString('fields.json')),
   );
@@ -34,6 +34,13 @@ Future<void> main() async {
   await db.execute(
     'CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, scope TEXT NOT NULL, body TEXT NOT NULL)',
   );
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS cached_reports (scope TEXT PRIMARY KEY, body TEXT NOT NULL)',
+  );
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -57,8 +64,66 @@ Future<void> main() async {
           ),
         ),
       ),
-      home: const Home(),
+      home: const Startup(),
     ),
+  );
+}
+
+class Startup extends StatefulWidget {
+  const Startup({super.key});
+  @override
+  State<Startup> createState() => _StartupState();
+}
+
+class _StartupState extends State<Startup> {
+  late Future<void> ready = initializeStorage().timeout(
+    const Duration(seconds: 30),
+  );
+  @override
+  Widget build(BuildContext context) => FutureBuilder<void>(
+    future: ready,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.done &&
+          !snapshot.hasError) {
+        return endpoint.startsWith('https://')
+            ? const Connected()
+            : const Home();
+      }
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  heading('SIR Distribution'),
+                  if (snapshot.hasError) ...[
+                    const Text(
+                      'Impossible d’ouvrir le stockage local. Vérifiez l’espace disponible puis réessayez.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        ready = initializeStorage().timeout(
+                          const Duration(seconds: 30),
+                        );
+                      }),
+                      child: const Text('Réessayer'),
+                    ),
+                  ] else ...[
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    const Text('Ouverture des données locales…'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -354,7 +419,8 @@ class _EditorState extends State<Editor> {
                 .toList(),
             validator: (v) =>
                 f['required'] && v == null ? 'Sélection requise' : null,
-            onChanged: id == '7' && d['scope'] != null
+            onChanged:
+                id == '7' && d['scope'] != null && d['chooseZone'] != true
                 ? null
                 : (v) => change(id, v),
           )

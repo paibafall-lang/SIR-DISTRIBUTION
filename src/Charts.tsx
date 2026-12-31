@@ -1,8 +1,14 @@
 import React from "react";
 import { TrendingUp, ChartColumnIncreasing } from "lucide-react";
 import type { Report } from "./Form";
-import fields from "../mobile/fields.json";
-export default function Charts({ rows }: { rows: Report[] }) {
+
+export default function Charts({
+  rows,
+  zones,
+}: {
+  rows: Report[];
+  zones: string[];
+}) {
   const counts = Array(7).fill(0);
   const days = new Date(
     new Date().getFullYear(),
@@ -13,7 +19,7 @@ export default function Charts({ rows }: { rows: Report[] }) {
     counts[Math.min(6, Math.ceil((+r.v[1].slice(-2) * 7) / days) - 1)]++;
   const max = Math.max(5, Math.ceil(Math.max(...counts) / 5) * 5);
   const points = counts.map((n, i) => [35 + i * 93, 180 - (n * 160) / max]);
-  const bars = fields[6].options
+  const bars = zones
     .map((z) => ({ z, n: rows.filter((r) => r.v[7] === z).length }))
     .filter((b) => b.z !== "Autre" || b.n)
     .sort((a, b) => b.n - a.n);

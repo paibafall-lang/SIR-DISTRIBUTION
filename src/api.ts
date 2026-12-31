@@ -42,13 +42,16 @@ export async function request<T>(
   const headers = new Headers({ Authorization: "Bearer " + token });
   const form = body instanceof FormData;
   if (body && !form) headers.set("Content-Type", "application/json");
-  const res = await fetch("/api/v1/" + path, {
-    headers,
-    method: body ? "POST" : "GET",
-    body: form ? body : JSON.stringify(body),
-    redirect: "error",
-    signal: AbortSignal.timeout(180000),
-  });
+  const res = await fetch(
+    (import.meta.env.MODE === "lws" ? "/SIR-API/v1/" : "/api/v1/") + path,
+    {
+      headers,
+      method: body ? "POST" : "GET",
+      body: form ? body : JSON.stringify(body),
+      redirect: "error",
+      signal: AbortSignal.timeout(180000),
+    },
+  );
   if (!res.ok)
     throw new Failure(
       res.status,

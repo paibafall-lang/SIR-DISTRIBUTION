@@ -1,0 +1,16 @@
+CREATE TABLE utilisateurs(IDUtilisateurs INTEGER PRIMARY KEY AUTOINCREMENT,Login TEXT COLLATE NOCASE NOT NULL UNIQUE,prenomnom TEXT,email TEXT COLLATE NOCASE,Telephone TEXT,CompteActif INTEGER DEFAULT 1,Administrateur INTEGER DEFAULT 0,Mdp TEXT NOT NULL,premiereconnexion INTEGER DEFAULT 0,MotPasseCrypte TEXT,DoubleAuthentificationActive INTEGER DEFAULT 0);
+CREATE TABLE procedures(IDProcedures INTEGER PRIMARY KEY AUTOINCREMENT,procedures TEXT,reference TEXT,details TEXT,ACTIF INTEGER DEFAULT 1);
+CREATE TABLE fonctionnalites(IDFonctionnalites INTEGER PRIMARY KEY AUTOINCREMENT,IDProcedures INTEGER,nomfonctionnalite TEXT,REFERENCE TEXT,chemin TEXT,ACTIF INTEGER DEFAULT 1);
+CREATE TABLE droitaccess(IDDroitAccess INTEGER PRIMARY KEY AUTOINCREMENT,IDUtilisateurs INTEGER,IDFonctionnalites INTEGER,UNIQUE(IDUtilisateurs,IDFonctionnalites));
+CREATE TABLE canaux(canal TEXT PRIMARY KEY,serveur TEXT,port INTEGER,identifiant TEXT,expediteur TEXT,secret TEXT,mode TEXT);
+CREATE TABLE tentatives(cle TEXT PRIMARY KEY,debut INTEGER,n INTEGER);
+CREATE TABLE journal_web(id INTEGER PRIMARY KEY,instant TEXT DEFAULT CURRENT_TIMESTAMP,utilisateur INTEGER,operation TEXT,succes INTEGER);
+CREATE TABLE transformateurs_de_mesures(NTCTP TEXT COLLATE NOCASE PRIMARY KEY,TYPE TEXT,Nature TEXT,ClasseDePrécision TEXT,PuissanceTransfo REAL,Fabricant TEXT,RT TEXT,Provenance TEXT,Destination TEXT);
+CREATE TABLE essais(NTCTP TEXT);
+CREATE TABLE facturesessai(IDFacturesEssai INTEGER PRIMARY KEY AUTOINCREMENT,DATE TEXT,Doit TEXT,Adresse TEXT,Reference TEXT,ObjetFacture TEXT,Prestation TEXT,Numerofacture TEXT UNIQUE,LibelleFacture TEXT,ArreteFacture TEXT,Montant NUMERIC,dateversement TEXT,quittance TEXT,Nb INTEGER,NumeroFactureDefinitive TEXT,DateFACtureDefinitive TEXT);
+CREATE TABLE typeessais(IDTypeEssais INTEGER PRIMARY KEY AUTOINCREMENT,Designation TEXT UNIQUE,PrixUnitaire NUMERIC,Unites TEXT);
+CREATE TABLE lignefacture(IDLigneFacture INTEGER PRIMARY KEY AUTOINCREMENT,IDFacturesEssai INTEGER,IDTypeEssais INTEGER,Quantite INTEGER,PrixUnitaire NUMERIC);
+CREATE TABLE bulletinessai(IDBulletinEssai INTEGER PRIMARY KEY AUTOINCREMENT,IDFacturesEssai INTEGER,NFacture TEXT,NTCTP TEXT COLLATE NOCASE,Date TEXT,NuméroEssai TEXT,AppareilUtilises TEXT,Primaire TEXT,Secondaire1 TEXT,Secondaire2 TEXT,Classe1 TEXT,Classe2 TEXT,PVA1 TEXT,PVA2 TEXT,TensionIsolement TEXT,ClasseSurtensite TEXT,Observations TEXT);
+CREATE TABLE essaicontroles(IDEssaiControles INTEGER PRIMARY KEY AUTOINCREMENT,IDBulletinEssai INTEGER,PetMasse TEXT,UnSMasse TEXT,DeuxSMasse TEXT,Pet1S TEXT,Pet2S TEXT,Uessai TEXT,P11S1 TEXT,P12S1 TEXT,PSurS TEXT,PSur2S TEXT,Observation TEXT);
+INSERT INTO procedures(procedures) VALUES('Essais et mesures');
+INSERT INTO fonctionnalites(IDProcedures,nomfonctionnalite,chemin) VALUES(1,'Transformateurs de mesure','Transformateur'),(1,'Facturation des essais','facturation'),(1,'Bulletins d’essai','bulletinessaie');

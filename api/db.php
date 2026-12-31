@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $configPath = dirname(__DIR__).'/mysql.php';
+if (is_file(dirname(__DIR__).'/api-storage.php')) $configPath = dirname(__DIR__).'/api-storage.php';
 $config = is_file($configPath) ? require $configPath : [
     'host'=>'db', 'name'=>'sir', 'user'=>'sir', 'password'=>getenv('SIR_DB_PASSWORD'),
 ];
@@ -16,7 +17,10 @@ $fields = json_decode(file_get_contents(dirname(__DIR__).'/fields.json'), true, 
 
 function sql(string $query, array $args = []): PDOStatement
 {
-    global $db;
+    global $db, $config;
+    if (($config['prefix'] ?? '') === 'sirdd_api_') {
+        $query = preg_replace('/\b(FROM|JOIN|INTO|UPDATE)\s+(principals|interventions|events|file_chunks|denied_operations)\b/i', '$1 sirdd_api_$2', $query);
+    }
     $stmt = $db->prepare($query);
     $stmt->execute($args);
     return $stmt;

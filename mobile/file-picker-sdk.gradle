@@ -1,0 +1,9 @@
+subprojects { p ->
+    if (p.name == 'file_picker') {
+        p.pluginManager.withPlugin('com.android.library') {
+            p.extensions.getByName('androidComponents').finalizeDsl { config ->
+                if (config.compileSdk < 36) config.compileSdk = 36
+            }
+        }
+    }
+}

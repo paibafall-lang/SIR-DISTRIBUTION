@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "SIR Distribution REST v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Utilisez une variable locale sir_token pour le jeton temporaire. Renseignez id et la version avant tout envoi. Les requêtes POST modifient la base."
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost/SIR-API/v1"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "index",
+      "value": "0"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{sir_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Disponibilité",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Mon profil",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/me"
+      }
+    },
+    {
+      "name": "Champs",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/fields"
+      }
+    },
+    {
+      "name": "Interventions",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/interventions"
+      }
+    },
+    {
+      "name": "Dossier",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/interventions/{{id}}"
+      }
+    },
+    {
+      "name": "Pièce jointe",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/interventions/{{id}}/files/{{index}}"
+      }
+    },
+    {
+      "name": "Créer une intervention",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{$guid}}\",\n  \"answers\": {},\n  \"sha256\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Soumettre une correction",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/interventions/{{id}}/resubmit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"answers\": {},\n  \"sha256\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Décision",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/interventions/{{id}}/decision",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"state\": \"\",\n  \"comment\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    }
+  ]
+}

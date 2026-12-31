@@ -1,0 +1,76 @@
+﻿/* Modules de gestion intégrés dans le tableau de bord SIRDD. */
+@media screen {
+  :root {
+    --bg:#f3f6f5; --line:#dce5df; --primary:#007638; --primary-dark:#063b28;
+    --primary-light:#e8f4ed; --muted:#52675d; --green:#007638;
+    font:clamp(14px,1.41vw,19px) Arial,sans-serif;
+    background:#f3f6f5; accent-color:#00853f;
+  }
+  html body {margin:0;background:#f3f6f5;color:#192b23;font:inherit}
+  body :is(.layout,.app,.main,.content,.page) {
+    display:block; background:transparent; width:100%; max-width:none;
+    min-width:0; min-height:0; margin:0; padding:0; box-sizing:border-box;
+  }
+  body :is(.sidebar,.side,.topbar,.top,.hero,.entete),
+  body .page>.carte:first-of-type .titre,
+  body .carte:has(.filtres)>.titre,
+  body .toolbar #BTN_NOUVEAU {display:none!important}
+  body :is(.card,.carte) {
+    background:white; border:1px solid #d2ded8; border-radius:13px;
+    box-shadow:0 2px 4px #063b2806; margin:0 0 1.2rem; padding:0; min-width:0;
+  }
+  body :is(.card,.carte):has(>.toolbar,>.filtres) {
+    background:none; box-shadow:none; border:none; overflow:visible;
+  }
+  body :is(.toolbar,.filtres) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto;
+    padding:0; margin:0; gap:1rem; align-items:end; background:none;
+  }
+  body .toolbar:has(input[type=date]) {grid-template-columns:1fr 1fr 1.5fr auto}
+  body .filtres {grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+  body :is(.field,.champ) {min-width:0;margin:0}
+  body :is(.field,.champ) label,body .modal label {font:600 .88rem Arial;color:#063b28}
+  body :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea,.search) {
+    font:inherit; background:white; color:#192b23; border:1px solid #b6c9bf;
+    padding:.62rem .75rem; min-width:0; max-width:100%; height:auto; min-height:2.85rem;
+    box-sizing:border-box; border-radius:10px; box-shadow:none;
+  }
+  body :is(input,select,textarea,button):focus-visible {outline:3px solid #00853f55;outline-offset:2px}
+  body :is(.btn,.button-main,.button-light,.tab) {
+    font:600 1rem Arial; border-radius:10px; padding:.65rem .9rem; min-height:2.85rem; height:auto; box-shadow:none;
+  }
+  body :is(.btn-primary,.btn-primaire,.button-main,.btn-yellow) {
+    background:#007638; border:1px solid #007638; color:white;
+  }
+  body :is(.btn-primary,.btn-primaire,.button-main,.btn-yellow):hover {background:#063b28}
+  body :is(.section-head,.card-head,.carte>.titre,.rights-head) {
+    display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; justify-content:space-between;
+    background:white; padding:.85rem; margin:0; border:0; color:#063b28;
+  }
+  body :is(.card h3,.carte>.titre,.modal h2,.modal h3) {margin:0;font:bold 1.22rem Arial;color:#063b28}
+  body :is(.table-wrap,.zone-table) {padding:0 .8rem .8rem;overflow:auto;max-width:100%;box-sizing:border-box}
+  body table {width:100%;border-collapse:collapse;font:.94rem Arial}
+  body table :is(th,td) {font-size:inherit;padding:.56rem .7rem;border:0;border-bottom:1px solid #dce5df;text-align:left}
+  body table thead th {background:#d7ebdf;color:#063b28;text-transform:none;letter-spacing:normal}
+  body tbody tr:nth-child(even) {background:#f8faf9}
+  body tbody tr:hover {background:#edf6f1}
+  body td :is(button,.btn) {font-size:.88rem;min-height:2rem;padding:.4rem .6rem}
+  body .tabs {display:flex;flex-wrap:wrap;gap:.5rem;border:0;background:none;padding:0;margin:0 0 1rem}
+  body .tabs .tab {background:none;color:#063b28;border:0;border-radius:0;border-bottom:3px solid transparent}
+  body .tabs .tab.active {color:#007638;border-color:#007638;background:#e5f2ea}
+  body :is(.modal-box,.modal-contenu,.modal-bg>.modal) {border-radius:13px;background:white}
+  body :is(.modal-head,.modal-header) {background:#f3f6f5;color:#063b28;border-bottom:1px solid #dce5df}
+  body .modal-close {color:#063b28;background:white}
+  body .count {font-size:.9rem;color:#063b28}
+  body .message:empty {display:none}
+  @media(max-width:1050px){
+    body .filtres,body .toolbar:has(input[type=date]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:650px){
+    body .toolbar,body .filtres,body .toolbar:has(input[type=date]),body .rights-grid {grid-template-columns:minmax(0,1fr)}
+    body .tabs .tab {text-align:left;padding:.5rem;min-height:2.5rem}
+    body .card-head .search {width:100%}
+    body .tree-tools {padding:.65rem}
+  }
+}
+@media screen {body label:has(>#REVIEW){display:flex!important;align-items:center;gap:.55rem;color:#063b28;font:600 .94rem Arial}body #REVIEW {width:1.1rem!important;height:1.1rem;min-height:0;margin:0;flex:none}body .carte:has(.zone-table){overflow:hidden}}

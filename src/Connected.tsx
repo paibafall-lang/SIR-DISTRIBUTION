@@ -31,6 +31,20 @@ export default function Connected() {
     return s && valid(s) ? s : null;
   });
   const [error, msg] = useState("");
+  const [unavailable, warn] = useState(false);
+  useEffect(() => {
+    if (import.meta.env.MODE !== "lws" || session) return;
+    const controller = new AbortController();
+    fetch("/SIR-API/v1/health", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((r) => warn(!r.ok))
+      .catch(() => {
+        if (!controller.signal.aborted) warn(true);
+      });
+    return () => controller.abort();
+  }, [session]);
   useEffect(() => {
     if (!import.meta.env.DEV && "serviceWorker" in navigator)
       navigator.serviceWorker
@@ -70,15 +84,21 @@ export default function Connected() {
           }
         }}
       >
-        <h2>Connexion API</h2>
+        <h2>Espace connecté</h2>
+        {unavailable && (
+          <p role="status">
+            La synchronisation avec le serveur est indisponible. La
+            démonstration reste accessible dans ce navigateur.
+          </p>
+        )}
         <label className="field">
-          Jeton de recette
+          Jeton d’accès web
           <input name="token" autoComplete="off" required type="password" />
         </label>
         <button className="primary">Se connecter</button>
         {error && <p role="alert">{error}</p>}
       </form>
-      <a href="/">Retour à la démonstration</a>
+      <a href={import.meta.env.BASE_URL}>Retour à la démonstration</a>
     </section>
   );
 }

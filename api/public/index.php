@@ -46,7 +46,7 @@ function download(array $row, int $index): never
     $file = $row['files'][$index] ?? null;
     check($file !== null, 'Pièce introuvable', 404);
     $ext = ['image/jpeg'=>'jpg','image/png'=>'png','application/pdf'=>'pdf'][$file['mime']];
-    $db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+    if(!defined('SIR_WEB_USERS')) $db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
     $stream = sql('SELECT content FROM file_chunks WHERE report_id=? AND revision=? AND position_no=? ORDER BY chunk_no',
         [$row['id'], $file['revision'], $index]);
     header('Content-Type: '.$file['mime']);
@@ -57,6 +57,11 @@ function download(array $row, int $index): never
 }
 
 try {
+    $mobile=defined('SIR_WEB_USERS');
+    if($mobile){
+        require dirname(__DIR__).'/mobile.php';
+        $user=mobileUser();
+    }else{
     require dirname(__DIR__).'/db.php';
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
     check(preg_match('/^Bearer ([a-f0-9]{64})$/D', $auth, $token) === 1, 'Authentification requise', 401);
@@ -65,12 +70,14 @@ try {
     check((bool)$user, 'Accès expiré ou inconnu', 401);
     $denied = sql('SELECT operation FROM denied_operations WHERE principal_id=?', [$user['id']])->fetchAll(PDO::FETCH_COLUMN);
     $user['permissions'] = array_values(array_diff(OPERATIONS[$user['capability']], $denied));
+    }
     $require = static function (string $operation) use ($user): void {
         check(in_array($operation, $user['permissions'], true), 'Opération non autorisée', 403);
     };
     $review = $user['capability'] === 'review';
     $scope = $review ? 'zone=?' : 'zone=? AND owner_id=?';
     $params = $review ? [$user['zone']] : [$user['zone'], $user['id']];
+    if($mobile){$scope='owner_id=?';$params=[$user['id']];}
     $method = $_SERVER['REQUEST_METHOD'];
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if ($path === '/api/v1/me' && $method === 'GET') respond($user);
@@ -95,7 +102,9 @@ try {
             $require('files');
             download($row, (int)$m[3]);
         }
-        $row['history'] = sql('SELECT e.version,e.state,e.comment_text,e.happened_at,p.name AS actor
+        if($mobile){
+            $row['history']=sql('SELECT version,state,comment_text,happened_at,? AS actor FROM events WHERE report_id=? ORDER BY version',[$user['name'],$id])->fetchAll();
+        }else $row['history'] = sql('SELECT e.version,e.state,e.comment_text,e.happened_at,p.name AS actor
             FROM events e JOIN principals p ON p.id=e.actor WHERE report_id=? ORDER BY version', [$id])->fetchAll();
         respond($row);
     }
@@ -125,7 +134,7 @@ try {
         $require($id ? 'resubmit' : 'submit');
         $state = 'Transmise';
         $values = answers($body['answers'] ?? null);
-        check($values[7] === $user['zone'], 'Zone non autorisée', 403);
+        check($mobile || $values[7] === $user['zone'], 'Zone non autorisée', 403);
         $files = attachments($body['sha256'] ?? null);
         foreach ($files as $i=>$file) $files[$i]['revision'] = $version;
         $snapshot = encode(['answers'=>$values,'files'=>$files]);
@@ -136,12 +145,18 @@ try {
         $uuid = $body['uuid'] ?? '';
         check(is_string($uuid) && preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/D', $uuid) === 1, 'UUID invalide');
         // La contrainte unique sérialise les envois simultanés du même terminal.
+        if($mobile){
+            sql('INSERT INTO interventions(owner_id,client_uuid,zone,state,answers,files) VALUES(?,?,?,?,?,?) ON CONFLICT(owner_id,client_uuid) DO NOTHING',
+                [$user['id'],$uuid,$values[7],$state,encode($values),encode($files)]);
+            $id=sql('SELECT id FROM interventions WHERE owner_id=? AND client_uuid=?',[$user['id'],$uuid])->fetchColumn();
+        }else{
         sql('INSERT INTO interventions(owner_id,client_uuid,zone,state,answers,files)
             VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',
             [$user['id'],$uuid,$user['zone'],$state,encode($values),encode($files)]);
         $id = $db->lastInsertId();
+        }
     }
-    $row = sql("$select AND id=? FOR UPDATE", [...$params,$id])->fetch();
+    $row = sql("$select AND id=?".($mobile?"":" FOR UPDATE"), [...$params,$id])->fetch();
     check((bool)$row, 'Dossier introuvable', 404);
     $created = $row['number'] === null;
     if (!$created) {

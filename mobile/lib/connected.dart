@@ -1,7 +1,11 @@
 part of 'main.dart';
 
 typedef Data = Map<String, dynamic>;
-const endpoint = String.fromEnvironment('SIR_API');
+const localWamp = kDebugMode && bool.fromEnvironment('SIR_WAMP');
+const wampPort = int.fromEnvironment('SIR_WAMP_PORT', defaultValue: 18080);
+const endpoint = localWamp
+    ? 'http://127.0.0.1:$wampPort/SIR-API/v1'
+    : String.fromEnvironment('SIR_API');
 const storage = FlutterSecureStorage();
 
 Future<void> storeLocal(Data d) async {
@@ -23,7 +27,7 @@ class Client {
   Client(this.token);
   Uri uri(String path) {
     final base = Uri.parse(endpoint);
-    if (base.scheme != 'https' ||
+    if ((!localWamp && base.scheme != 'https') ||
         base.host.isEmpty ||
         base.userInfo.isNotEmpty ||
         base.hasQuery ||
@@ -33,13 +37,20 @@ class Client {
         'Configurer SIR_API avec une adresse HTTPS approuvée',
       );
     }
-    return Uri.parse('$endpoint/$path');
+    final root = endpoint.endsWith('/')
+        ? endpoint.substring(0, endpoint.length - 1)
+        : endpoint;
+    return Uri.parse('$root/$path');
   }
 
   Future<http.StreamedResponse> execute(http.BaseRequest req) async {
     req.followRedirects = false;
-    req.headers['Authorization'] = 'Bearer $token';
-    final response = await req.send().timeout(const Duration(minutes: 3));
+    if (token.isNotEmpty) req.headers['Authorization'] = 'Bearer $token';
+    final response = await req.send().timeout(
+      req is http.MultipartRequest
+          ? const Duration(minutes: 3)
+          : const Duration(seconds: 15),
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final error = await response.stream.bytesToString();
       String message = 'Erreur HTTP ${response.statusCode}';
@@ -51,6 +62,24 @@ class Client {
       throw ApiFailure(response.statusCode, message);
     }
     return response;
+  }
+
+  Future<Client> login(String login, String password) async {
+    final req = http.Request('POST', uri('login'));
+    req.headers['Content-Type'] = 'application/json; charset=utf-8';
+    req.body = jsonEncode({'login': login, 'password': password});
+    final response = await execute(req);
+    final result = jsonDecode(await response.stream.bytesToString());
+    return Client(result['token'] as String);
+  }
+
+  Future<void> revoke() async {
+    try {
+      final response = await execute(http.Request('POST', uri('logout')));
+      await response.stream.drain<void>();
+    } catch (_) {
+      /* Local logout also works offline. */
+    }
   }
 
   Future<dynamic> get(String path) async {
@@ -115,6 +144,20 @@ class Connected extends StatefulWidget {
 
 class _ConnectedState extends State<Connected> {
   final input = TextEditingController();
+  final password = TextEditingController();
+  bool offline = false;
+  bool reachable = false;
+  Future<void> mode(bool value) async {
+    setState(() {
+      offline = value;
+      message = value
+          ? 'Enregistrement sur cet appareil. Les envois attendront la reconnexion.'
+          : '';
+    });
+    await storage.write(key: '$key-mode', value: value ? 'offline' : 'online');
+    if (!value && mounted) await sync();
+  }
+
   final key = 'sir-${sha256.convert(utf8.encode(endpoint))}';
   Client? client;
   Data? me;
@@ -150,6 +193,7 @@ class _ConnectedState extends State<Connected> {
     watch?.cancel();
     timer?.cancel();
     input.dispose();
+    password.dispose();
     super.dispose();
   }
 
@@ -158,6 +202,7 @@ class _ConnectedState extends State<Connected> {
       final saved = await storage.read(key: key);
       if (saved != null) {
         final info = jsonDecode(saved);
+        offline = await storage.read(key: '$key-mode') == 'offline';
         me = info['me'];
         client = Client(info['token']);
         if (expired) {
@@ -165,6 +210,14 @@ class _ConnectedState extends State<Connected> {
           return;
         }
         await load();
+        final cached = await db.query(
+          'cached_reports',
+          where: 'scope=?',
+          whereArgs: [scope],
+        );
+        if (cached.isNotEmpty)
+          remote = (jsonDecode(cached.first['body'] as String) as List)
+              .cast<Data>();
       }
     } catch (_) {
       message = 'Impossible de restaurer la session';
@@ -188,6 +241,9 @@ class _ConnectedState extends State<Connected> {
   }
 
   Future<void> logout(String reason) async {
+    if (!offline && client != null) unawaited(client!.revoke());
+    offline = false;
+    reachable = false;
     me = null;
     client = null;
     remote = [];
@@ -199,14 +255,24 @@ class _ConnectedState extends State<Connected> {
   }
 
   Future<void> sync() async {
-    if (busy || editing || !mounted) return;
+    if (offline || busy || editing || !mounted) return;
     setState(() => busy = true);
     try {
       if (expired) {
         await logout('Session expirée');
         return;
       }
-      final api = client ?? Client(input.text.trim());
+      if (client == null &&
+          !localWamp &&
+          (input.text.trim().isEmpty || password.text.isEmpty)) {
+        message = 'Indiquez votre identifiant et votre mot de passe.';
+        return;
+      }
+      final api =
+          client ??
+          (localWamp
+              ? Client(input.text.trim())
+              : await Client('').login(input.text.trim(), password.text));
       final Data current = await api.get('me');
       if (!current['permissions'].contains('read') ||
           me != null &&
@@ -216,6 +282,8 @@ class _ConnectedState extends State<Connected> {
       }
       if (!mounted) return;
       input.clear();
+      password.clear();
+      reachable = true;
       await storage.write(
         key: key,
         value: jsonEncode({'token': api.token, 'me': current}),
@@ -261,6 +329,10 @@ class _ConnectedState extends State<Connected> {
         reports.addAll(batch.cast<Data>());
         if (batch.length < 50) break;
       }
+      await db.insert('cached_reports', {
+        'scope': scope,
+        'body': jsonEncode(reports),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       remote = reports;
       message =
           'Synchronisation terminée • ${local.where((r) => r['queued'] == true).length} en attente ou à traiter';
@@ -270,7 +342,10 @@ class _ConnectedState extends State<Connected> {
       else
         message = e.reason;
     } catch (_) {
-      message = 'Connexion ou stockage indisponible. Vérifier la file locale.';
+      reachable = false;
+      message = me == null
+          ? 'Connexion impossible. Vérifiez le réseau et réessayez.'
+          : 'Synchronisation interrompue. Vérifiez la file locale.';
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -298,7 +373,7 @@ class _ConnectedState extends State<Connected> {
       'files': <String>[],
       '1': now.substring(0, 10),
       '2': now.substring(11, 16),
-      '7': me!['zone'],
+      if (me!['zone'] != '*') '7': me!['zone'] else 'chooseZone': true,
     };
   }
 
@@ -389,7 +464,7 @@ class _ConnectedState extends State<Connected> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('SIR • Synchronisation')),
+      appBar: AppBar(title: const Text('SIR Distribution')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -399,26 +474,61 @@ class _ConnectedState extends State<Connected> {
             if (me == null) ...[
               TextField(
                 controller: input,
-                obscureText: true,
+                obscureText: localWamp,
+                autocorrect: false,
                 decoration: const InputDecoration(
-                  labelText: 'Jeton de recette',
+                  labelText: localWamp
+                      ? 'Jeton de test'
+                      : 'Identifiant ou adresse e-mail',
                 ),
               ),
+              if (!localWamp) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: password,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Mot de passe SIRDD',
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Text(
+                    'La première connexion nécessite Internet. Après connexion, vous pouvez travailler hors ligne sur cet appareil pendant 7 jours.',
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
               FilledButton(
                 onPressed: busy ? null : sync,
                 child: const Text('Se connecter'),
               ),
             ] else ...[
-              heading("${me!['name']} • ${me!['zone']}"),
+              heading(me!['name'].toString()),
+              SwitchListTile(
+                value: offline,
+                onChanged: busy ? null : mode,
+                title: const Text('Mode déconnecté'),
+                subtitle: Text(
+                  offline
+                      ? 'SQLite • envois suspendus'
+                      : reachable
+                      ? 'Connecté • synchronisation activée'
+                      : 'Données locales • en attente du réseau',
+                ),
+              ),
               if (may('submit'))
                 FilledButton(
                   onPressed: busy ? null : () => edit(fresh()),
                   child: const Text('Nouvelle intervention'),
                 ),
-              OutlinedButton(
-                onPressed: busy ? null : sync,
-                child: const Text('Actualiser et synchroniser'),
-              ),
+              if (!offline)
+                OutlinedButton(
+                  onPressed: busy ? null : sync,
+                  child: const Text('Actualiser et synchroniser'),
+                ),
               heading('File locale'),
               for (final d in local)
                 Card(
@@ -465,7 +575,11 @@ class _ConnectedState extends State<Connected> {
                     ],
                   ),
                 ),
-              heading('Dossiers serveur'),
+              heading(
+                offline || !reachable
+                    ? 'Derniers dossiers synchronisés'
+                    : 'Dossiers serveur',
+              ),
               for (final r in remote)
                 ExpansionTile(
                   title: Text("${r['number']} • ${r['state']}"),
@@ -478,7 +592,7 @@ class _ConnectedState extends State<Connected> {
                         ),
                       ),
                     TextButton(
-                      onPressed: busy ? null : () => history(r),
+                      onPressed: busy || offline ? null : () => history(r),
                       child: const Text('Voir l’historique et les motifs'),
                     ),
                     if (r['state'] == 'À corriger' &&
@@ -486,7 +600,7 @@ class _ConnectedState extends State<Connected> {
                         may('resubmit') &&
                         !local.any((d) => d['id'] == r['client_uuid']))
                       TextButton(
-                        onPressed: busy ? null : () => correct(r),
+                        onPressed: busy || offline ? null : () => correct(r),
                         child: const Text('Corriger'),
                       ),
                   ],
